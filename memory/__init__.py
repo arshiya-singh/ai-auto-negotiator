@@ -234,6 +234,33 @@ class Store:
             message_id,
         )
 
+    def quote_id(self, thread_id: int, version: int) -> int:
+        return self._one(
+            "SELECT id FROM quotes WHERE thread_id=? AND version=?", thread_id, version
+        )["id"]
+
+    def attach_market(
+        self, thread_id: int, version: int, expected_id: int, report: dict
+    ) -> int:
+        """Never re-target a delayed search to a newer quote or another dealer."""
+        with self._write():
+            self._active(thread_id)
+            if self.quote_id(thread_id, version) != expected_id:
+                raise ValueError("Quote changed during research")
+            if report.get("status") != "ok" or not report.get("listings"):
+                raise ValueError("No listings to save")
+            return self.evidence(expected_id, "CarEdge MCP", report)
+
+    def market_history(self, thread_id: int, version: int) -> list[dict]:
+        quote_id = self.quote_id(thread_id, version)
+        return [
+            {"evidence_id": row["id"], "report": json.loads(row["facts"])}
+            for row in self.db.execute(
+                "SELECT id,facts FROM evidence WHERE quote_id=? AND source='CarEdge MCP' ORDER BY id",
+                (quote_id,),
+            )
+        ]
+
     def evidence(self, quote_id: int, source: str, facts: dict) -> int:
         return self._insert(
             "INSERT INTO evidence(quote_id,source,facts) VALUES(?,?,?)",

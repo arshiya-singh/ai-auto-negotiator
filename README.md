@@ -2,7 +2,7 @@
 
 A negotiation-first web app for US car shoppers. Bring a dealer quote, see what changed, and decide what to ask for next.
 
-**Status:** Milestone 2 — deterministic financial calculations and local SQLite history. No LLM, UI or live dealer integration yet.
+**Status:** Milestone 3 — local financial calculations, SQLite history and read-only US inventory research through CarEdge MCP. No LLM, web UI or dealer outreach.
 
 ## Try it
 
@@ -16,6 +16,14 @@ make check  # locked sync, compilation, formatting, lint, Pyright, pytest
 ```
 
 The two synthetic lease offers show a $40 lower payment but $600 higher scheduled cost. The purchase has a $500 discrepancy. The CLI returns **USD cents**: 60000 means $600. Positive changes mean the new amount is higher. Differences are dealer minus calculated amounts.
+
+## Research US listings
+
+```bash
+uv run python -m market search --zip 95113 --make BMW --model X3 --year 2026 --condition new --limit 3 --summary
+```
+
+Remove `--summary` for JSON with integer cents. Use `detail VIN --rooftop-slug SLUG` with a result's VIN and dealer slug to check the exact listing. See [market research and manual checks](docs/market-research.md) for saving evidence and failure behavior.
 
 ## Save and resume a shopping case
 

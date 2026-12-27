@@ -56,6 +56,17 @@
 - Buyer asked why the first payment and initial cash due matched. Kept SUV-1 unchanged and added an optional itemization, reconciliation and checks for overlapping capitalized fees. The revised SUV-1 quote leaves $2,040 unexplained, not necessarily a down payment.
 - Added synthetic cases for no cash due, zero down with fees, combined deposits, inconsistent amounts and partial disclosures.
 
+## Milestone 3 — read-only inventory research
+
+- Prompt: “Let's resume the work. Point out any manual tests that you need from me. After I confirm that it's validated, then commit and push.”
+- Integrated the Python MCP SDK with inventory_search and vehicle_get. No dealer-contact tools. Verified both tools with public BMW listings around sample ZIP 95113. A provider freshness label can differ from the age of a listing, so show both.
+- Offline contract tests use synthetic responses. Live smoke test used a temporary SQLite database: a snapshot saved to v2 stayed off v1, and the original $600 lease cost delta did not change. No live responses stored in Git.
+- Purchase fee estimates, lender lease programs and automatic comparable selection are outside this milestone.
+
+## Manual test 3 — dealer website versus inventory coverage
+
+- A buyer-provided Atlanta-area listing returned not_found both with and without the store slug. The separate NHTSA decoder identified a 2027 IONIQ 5 SEL. Added specs_only without treating the VIN as pricing evidence; labeled the optional slug and accepted multi-word model arguments. Verified 71 automated tests and the live fallback. The buyer confirmed manual tests 3–5 passed: VIN lookup, quote-specific evidence storage and invalid-input handling.
+
 ## References
 
 - Gen Academy Week 3 Project Handout (Dec 2026), pp. 3–4 and 7–10. Submit Google Doc (overview, datasets, prompts, iterations, learnings), demo ≤5 minutes and GitHub link.
