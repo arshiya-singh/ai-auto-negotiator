@@ -1,0 +1,33 @@
+{
+  "limits": {
+    "max_due": 65000
+  },
+  "quotes": [
+    {
+      "kind": "lease",
+      "vehicle": {
+        "vehicle_id": "SUV-1"
+      },
+      "months": 36,
+      "annual_miles": 10000,
+      "monthly_with_tax": 65000,
+      "due_at_signing": 65000,
+      "first_payment_included": true,
+      "refundable_in_due": 0,
+      "other_required_costs": 0
+    },
+    {
+      "kind": "lease",
+      "vehicle": {
+        "vehicle_id": "SUV-1"
+      },
+      "months": 36,
+      "annual_miles": 10000,
+      "monthly_with_tax": 61000,
+      "due_at_signing": 265000,
+      "first_payment_included": true,
+      "refundable_in_due": 0,
+      "other_required_costs": 0
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "quotes": [
+    {
+      "kind": "purchase",
+      "vehicle": {
+        "vehicle_id": "SUV-2"
+      },
+      "selling_price": 2800000,
+      "taxes": 240000,
+      "fees": 60000,
+      "addons": 50000,
+      "unapplied_credits": 0,
+      "quoted_otd": 3200000,
+      "loan": {
+        "principal": 3000000,
+        "apr": "0.06",
+        "months": 60
+      }
+    }
+  ]
+}
