@@ -69,6 +69,7 @@ def main():
                         "versions": [
                             {
                                 "version": i,
+                                "sources": store.quote_sources(thread, i),
                                 "quote": q.model_dump(mode="json", exclude_none=True),
                                 "report": r,
                             }

@@ -111,6 +111,15 @@
 - Confirmed Gemma 4 E4B was the only loaded model. `uv run --locked python -m inference --model google/gemma-4-e4b --thinking off --prompt-json` reproduced 6/6 passes on the same development probes (1.87 s mean, 316.83 mean total tokens, zero reported reasoning tokens). No held-out accuracy claim. Use this profile as the initial Stage 7 candidate.
 - `make check` passed all 89 offline tests with no type or lint issues. The buyer confirmed all three manual checks passed: the full Gemma benchmark, the isolated hard-limit probe and `make check`.
 
+## Stage 7 — Deal Intelligence reviewer (accepted)
+
+- Prompt: “We're ready to begin Stage 7 — Deal Intelligence Agent.” Prioritize the Dec 29 end-to-end workflow. Implemented the first specialist as a reusable Python module and local CLI. The buyer checks proposed fields and calculations before any quote is saved. No cloud inference, dealer contact, or private data used.
+- Data: four synthetic text offers in `examples/`, plus development variations with conflicting terms, embedded instructions, bundled taxes, explicit payment exclusion and cents. Gemma 4 E4B via LM Studio, thinking requested off, prompt JSON. The model identifies supporting sentences rather than generating numbers. Python checks field-specific phrases, converts units, computes comparisons and enforces the write boundary. Corrections use buyer attribution. A pending reply resolves only on a successful append.
+- Iteration: the initial prompt produced fenced JSON and confused tax inclusion with first-payment inclusion. Explicit JSON-only instructions and narrower citation guidance fixed the four main examples. A later attempt to improve exclusions regressed both full leases, so reverted it. Gemma still missed “not including the first payment” on a 39-month example; the CLI flagged a possible uncited term for manual review, not a guessed boolean. The purchase variation revealed a double-count risk: when inclusion language appears, withhold component amounts for verification.
+- Verification: `make check` passed 118 offline tests (29 new), including stale-policy and stale-version rejection, rollback, manual recovery, citations and correction. Live CLI against isolated temporary SQLite: $23,400 → $24,000 despite −$40/month, unknown first payment blocked cost, correction then cancellation preserved two versions, and $500 purchase discrepancy flagged. These are development runs, not held-out evaluation or end-to-end multi-agent success rates.
+- Buyer confirmed all five manual checks passed: initial lease, revision, correction and cancellation, purchase discrepancy and regression suite.
+- Next: connect the reviewer to orchestration, selective market research and bounded strategy, then validate the approval → simulated reply → review loop. Keep the demo and evaluation separate.
+
 ## References
 
 - Gen Academy Week 3 Project Handout (Dec 2026), pp. 3–4 and 7–10. Submit Google Doc (overview, datasets, prompts, iterations, learnings), demo ≤5 minutes and GitHub link.

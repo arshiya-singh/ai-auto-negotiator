@@ -2,7 +2,30 @@
 
 A negotiation-first web app for US car shoppers. Bring a dealer quote, see what changed, and decide what to ask for next.
 
-**Status:** Milestone 3 — local financial calculations, SQLite history and read-only US inventory research through CarEdge MCP. Stage 6.5 adds a separate local model benchmark. No LLM in the buyer workflow, web UI or dealer outreach yet.
+**Status:** Stage 7 — local Deal Intelligence reviewer, financial calculations, SQLite history and read-only US inventory research through CarEdge MCP. No multi-agent orchestration, web UI or dealer outreach yet.
+
+## Review dealer text with Gemma 4 E4B
+
+Run `uv sync --locked`. Load `google/gemma-4-e4b` in LM Studio on localhost:1234. Use one short synthetic or redacted offer per UTF-8 file (up to 4,000 characters). The database is unencrypted. These commands use an isolated temporary workspace; keep the same shell open.
+
+```bash
+DB="$(mktemp -d)/review.sqlite3"
+uv run python -m deal --db "$DB" start SUV "Dealer A" SUV-1 lease examples/lease-initial.txt
+uv run python -m deal --db "$DB" append 1 examples/lease-revised.txt
+uv run python -m memory --db "$DB" show 1
+```
+
+Check the dealer, vehicle, proposed terms and excerpts. Type `confirm` for each lease to save versions 1 and 2. Expect $23,400 then $24,000 scheduled cost: monthly −$40, upfront +$2,000, total +$600. The $2,040 unitemized at signing isn't necessarily a down payment. `show` reads the saved sources and recalculates without the model.
+
+```bash
+uv run python -m deal --db "$DB" append 1 examples/lease-unclear.txt
+uv run python -m deal --db "$DB" start Sedan "Dealer B" CAR-2 purchase examples/purchase-offer.txt
+```
+
+- Unclear lease: expect a question about the first payment and no scheduled total. Try `first_payment_included=true` as a synthetic buyer correction. The preview updates and shows **Buyer entry**. Type `cancel` to keep the two confirmed versions. Purchase: check for a $500 difference between $31,500 itemized and $32,000 quoted.
+- Use integer **USD cents** for edits (e.g. `due_at_signing=265000`), whole months/miles, `true` or `false`. Clear a term with `field_name=null`. Missing values never carry forward. Empty input cancels. Even a partial quote needs explicit confirmation. Use `--manual` before the subcommand to skip inference; invalid model output also offers manual entry.
+- `append` takes a thread ID. To review a pending dealer message already in SQLite use `reply THREAD_ID MESSAGE_ID` instead. Only confirm if it contains new terms. Confirmation resolves that message and appends the quote together. Neither command contacts a dealer. A new file review stores short source excerpts, not the entire file.
+- Gemma receives numbered sentences, not case limits, tools or quote history. It proposes sentence IDs via prompt JSON with thinking requested off. Python checks supported phrases and units, detects conflicting values and runs the financial engine. This verifies a matching phrase, not every interpretation: check negations, eligibility and bundled fees yourself. Unknown wording may require manual entry. Use explicit dollar figures (including $0), tax treatment, annual miles, first-payment treatment, refundable deposits and other required costs. Use the structured finance inputs below for worksheets or financing.
 
 ## Local model benchmark (optional)
 

@@ -122,7 +122,14 @@ class Store:
                 *key,
             )["id"]
 
-    def import_dealer(self, case: str | int, name: str, request: Request) -> int:
+    def import_dealer(
+        self,
+        case: str | int,
+        name: str,
+        request: Request,
+        *,
+        sources: dict[str, str] | None = None,
+    ) -> int:
         """A label creates a case; an ID adds a distinct dealer to an existing case."""
         with self._write():
             if isinstance(case, str):
@@ -140,7 +147,7 @@ class Store:
                     )
             dealer = self.dealer(case, name)
             thread = self.thread(case, dealer, request.quotes[0])
-            self.append(thread, request, expected_version=0)
+            self.append(thread, request, expected_version=0, sources=sources)
             return thread
 
     def list_threads(self) -> list[dict]:
@@ -162,23 +169,50 @@ class Store:
             thread_id,
         )
 
+    def review_context(self, thread_id: int) -> dict:
+        return dict(
+            self._one(
+                """SELECT c.label, d.name AS dealer, c.policy_revision
+               FROM threads t JOIN cases c ON c.id=t.case_id
+               JOIN dealers d ON d.id=t.dealer_id
+               WHERE t.id=? AND c.status='open'""",
+                thread_id,
+            )
+        )
+
+    def pending_reply(self, thread_id: int, message_id: int) -> str:
+        return self._one(
+            """SELECT body FROM messages WHERE thread_id=? AND id=?
+               AND author='dealer' AND pending=1""",
+            thread_id,
+            message_id,
+        )[0]
+
     def append(
         self,
         thread_id: int,
         request: Request,
         *,
         expected_version: int,
+        expected_policy: int | None = None,
         source_message: int | None = None,
         sources: dict[str, str] | None = None,
     ):
         """Append confirmed terms only. The stored case, not the import, owns limits."""
         with self._write():
             thread = self._active(thread_id)
+            if (
+                expected_policy is not None
+                and thread["policy_revision"] != expected_policy
+            ):
+                raise ValueError("Case policy changed; review the quote again")
             current = self._one(
                 "SELECT COUNT(*) FROM quotes WHERE thread_id=?", thread_id
             )[0]
             if current != expected_version:
                 raise ValueError("Quote history changed; reload before appending")
+            if sources is not None and len(request.quotes) != 1:
+                raise ValueError("Field sources belong to one quote")
             if source_message is not None:
                 if len(request.quotes) != 1:
                     raise ValueError("Confirm one quote per message")
@@ -198,6 +232,15 @@ class Store:
                     source_message,
                     json.dumps(sources or {}),
                 )
+
+    def quote_sources(self, thread_id: int, version: int) -> dict[str, str]:
+        return json.loads(
+            self._one(
+                "SELECT sources FROM quotes WHERE thread_id=? AND version=?",
+                thread_id,
+                version,
+            )[0]
+        )
 
     def history(self, thread_id: int) -> Request:
         rows = self.db.execute(
