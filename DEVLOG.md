@@ -67,6 +67,50 @@
 
 - A buyer-provided Atlanta-area listing returned not_found both with and without the store slug. The separate NHTSA decoder identified a 2027 IONIQ 5 SEL. Added specs_only without treating the VIN as pricing evidence; labeled the optional slug and accepted multi-word model arguments. Verified 71 automated tests and the live fallback. The buyer confirmed manual tests 3–5 passed: VIN lookup, quote-specific evidence storage and invalid-input handling.
 
+## Stage 6.5 — LM Studio baseline
+
+- User started Qwen3.5 9B on an M1 Pro with 16 GB. Tested the loaded 4-bit model locally at 8,192 context, one synthetic request at a time. No cloud calls. An HTTP 200 could contain an empty final answer; turned off thinking for these short Qwen probes.
+- Initial development probes: 2/6. The model supplied dollar amounts as cents and selected a number from an embedded instruction. Revised extraction to require literal money strings, convert with Decimal and check explicit term evidence. Clarified decision labels and delimited untrusted data.
+- Revised run: 5/6. The hard-limit case returned counter despite recognizing over_limit and an inflexible dealer. A separate rerun reproduced that result. Keep constraints deterministic; do not automatically act on generated recommendations. These same examples were used for iteration, not held-out assessment.
+
+## Stage 6.5 — paired Qwen thinking experiment
+
+- Buyer asked whether disabling thinking explained the walk-away failure. Same Qwen3.5 9B 4-bit MLX instance, 8,192 context, temperature 0, 2,048 generated-token cap. One paired run per scenario and format, alternating mode order. LM Studio reported zero reasoning tokens off and positive counts on for every probe. No real tools executed or cloud requests made.
+
+| Format | Thinking | Pass | Usable | Empty | Truncated | Mean seconds | Mean total tokens |
+|---|---|---|---|---|---|---|---|
+| Native schema | Off | 5/6 | 6 | 0 | 0 | 1.96 | 211.33 |
+| Native schema | On | 1/6 | 1 | 5 | 0 | 2.23 | 219 |
+| Prompt schema | Off | 5/6 | 5 | 0 | 0 | 2.50 | 362.83 |
+| Prompt schema | On | 2/6 | 2 | 0 | 4 | 47.79 | 1893.33 |
+
+- Native + off missed the hard-limit action. Native + on only returned a usable tool call. Prompt + off failed validation on missing terms. Prompt + on truncated on all three extraction cases and cost change; tool choice and hard limit passed.
+- On hard limit, both prompt-schema variants passed (1.67 s off, 35.83 s on). No evidence that thinking was necessary. Output delivery and semantic correctness are different; one run on development examples cannot establish model superiority. Keep hard limits in code. No 4,096-token run yet.
+
+## Stage 6.5 — Gemma 4 E4B Instruct
+
+- LM Studio reported a 4-bit MLX build, 8,192 loaded context and thinking default on. Kept provider defaults for the first two runs, then requested off. Six synthetic development probes per run, temperature 0, 2,048 generated-token cap. Default is not forced on: native schema reported zero reasoning tokens for all five non-tool cases. All off requests reported zero. Separate paired tool check: both passed (0 vs 175 reported reasoning tokens).
+
+| Format | Mode | Pass | Mean seconds | Mean total tokens |
+|---|---|---|---|---|
+| Native schema | Default | 3/6 | 3.63 | 200 |
+| Prompt schema | Default | 6/6 | 14.17 | 703 |
+| Native schema | Off | 4/6 | 1.41 | 168.33 |
+| Prompt schema | Off | 6/6 | 1.51 | 316.83 |
+
+- Native schema misclassified first-payment inclusion on missing terms and missed the hard-limit action in both modes. Default also misclassified first-payment inclusion on the untrusted-text probe. All responses usable. Prompt schema with thinking off is a candidate, not a final selection. Timing includes warm-up and run-order effects; validate on unseen cases.
+
+## Stage 6.5 — Bonsai 27B and local model comparison
+
+- LM Studio reported `prism-ml/bonsai-27b`, MLX 2-bit, 8,192 loaded context, architecture `qwen3_5`, provider default thinking on. Use architecture metadata for explicit modes without changing the provider default. Ran 18 sequential synthetic probes at temperature 0 and 2,048 generated tokens per request.
+- Native default: 1/6 (7.59 s mean); only the tool call produced a usable answer. Native off: 3/6 (4.67 s), all usable; two first-payment inclusion errors and the wrong hard-limit action. Prompt schema off: 6/6 (5.87 s, 360.67 total tokens per request on average). All off responses reported zero reasoning tokens. No default-thinking prompt-schema run.
+- Same prompt schema, thinking off: Gemma 6/6 at 1.51 s, Qwen 5/6 at 2.50 s, Bonsai 6/6 at 5.87 s. Try Gemma first on held-out cases. These timings are single runs and do not isolate model size, quantization or warm-up effects. No provider charges, real dealer actions or private quotes.
+
+## Stage 6.5 — acceptance rerun
+
+- Confirmed Gemma 4 E4B was the only loaded model. `uv run --locked python -m inference --model google/gemma-4-e4b --thinking off --prompt-json` reproduced 6/6 passes on the same development probes (1.87 s mean, 316.83 mean total tokens, zero reported reasoning tokens). No held-out accuracy claim. Use this profile as the initial Stage 7 candidate.
+- `make check` passed all 89 offline tests with no type or lint issues. The buyer confirmed all three manual checks passed: the full Gemma benchmark, the isolated hard-limit probe and `make check`.
+
 ## References
 
 - Gen Academy Week 3 Project Handout (Dec 2026), pp. 3–4 and 7–10. Submit Google Doc (overview, datasets, prompts, iterations, learnings), demo ≤5 minutes and GitHub link.

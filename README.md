@@ -2,7 +2,28 @@
 
 A negotiation-first web app for US car shoppers. Bring a dealer quote, see what changed, and decide what to ask for next.
 
-**Status:** Milestone 3 — local financial calculations, SQLite history and read-only US inventory research through CarEdge MCP. No LLM, web UI or dealer outreach.
+**Status:** Milestone 3 — local financial calculations, SQLite history and read-only US inventory research through CarEdge MCP. Stage 6.5 adds a separate local model benchmark. No LLM in the buyer workflow, web UI or dealer outreach yet.
+
+## Local model benchmark (optional)
+
+Start LM Studio on localhost port 1234 and load one chat model. Run `uv run python -m inference` from the repo root. To repeat one scenario run `uv run python -m inference --only hard_limit`. The CLI checks loaded instances, sends six sequential synthetic requests, and prints per-case grades, latency and token usage. Exit 1 means at least one model answer missed the rubric. Use `make check` for offline software tests. No OpenRouter calls, case data, real tool execution or automatic model loading.
+
+This is a development set, not a safety certification. A successful tool probe only means the model requested the expected read tool with the right arguments. Contract amounts are matched against source strings before Python converts dollars to cents. Budget enforcement must stay in code regardless of model score.
+
+### Compare thinking modes on Qwen3.5, Bonsai 27B and Gemma 4
+
+```bash
+uv run python -m inference --thinking off
+uv run python -m inference --thinking on
+uv run python -m inference --compare-thinking
+uv run python -m inference --compare-thinking --prompt-json
+```
+
+Each comparison sends 12 sequential requests, alternating which mode goes first. Add `--only hard_limit` for a single pair. The default is 2,048 generated tokens per request; use `--max-tokens 4096` for a separately labeled budget experiment. The CLI defaults to thinking off for model IDs containing `qwen3.5` and leaves provider settings unchanged for Gemma and Bonsai. Use `--thinking default` to omit thinking flags even on Qwen. For Bonsai and Gemma, explicit controls require advertised `on` and `off` support. Explicit modes request `reasoning_effort` via the OpenAI-compatible API. Qwen3.5-family builds (including Bonsai with architecture `qwen3_5`) also receive the chat template flag. Treat the requested mode as unverified when usage disagrees.
+
+**Two separate experiments:** native mode requests JSON-schema-constrained decoding; `--prompt-json` instead places the same schema in the system prompt and leaves decoding unconstrained. The tool-choice probe uses native tools in both. Compare on/off within a format: prompt lengths and constraints differ across formats.
+
+A pass requires all scored fields to match. Usable means the answer reached field comparison after parsing, source checks and any required tool selection. Empty answers, token-limit truncation and other failures count against the full denominator. Mean total tokens already includes reasoning where reported; missing counts stay null. The CLI warns when usage doesn't corroborate the requested mode. It does not log reasoning text. These are single-run development checks; repeat with held-out examples before choosing an inference profile.
 
 ## Try it
 
