@@ -2,7 +2,7 @@
 
 A negotiation-first web app for US car shoppers. Bring a dealer quote, see what changed, and decide what to ask for next.
 
-**Status:** Milestone 1 — local financial engine. Structured JSON in, auditable numbers out. No agent, database, UI or live dealer integration yet.
+**Status:** Milestone 2 — deterministic financial calculations and local SQLite history. No LLM, UI or live dealer integration yet.
 
 ## Try it
 
@@ -17,6 +17,24 @@ make check  # locked sync, compilation, formatting, lint, Pyright, pytest
 
 The two synthetic lease offers show a $40 lower payment but $600 higher scheduled cost. The purchase has a $500 discrepancy. The CLI returns **USD cents**: 60000 means $600. Positive changes mean the new amount is higher. Differences are dealer minus calculated amounts.
 
+## Save and resume a shopping case
+
+Run these from the project root. The first command creates a **new** case each time. On a fresh database the first case and thread IDs are 1. Otherwise substitute the IDs from `list`.
+
+```bash
+uv run python -m memory start "Replace my SUV" "Dealer A" examples/lease.json
+uv run python -m memory list
+uv run python -m memory add 1 "Dealer B" examples/purchase.json
+uv run python -m memory list
+uv run python -m memory show 1
+uv run python -m memory show 2
+```
+
+- `add` takes a **case ID** and creates a distinct dealer. `show` takes a **thread ID**. It recalculates reports under the current case limits. Amounts are cents.
+- For a revised quote use `uv run python -m memory append 1 private/revision.json --after 2`. This expects thread 1 to have exactly two confirmed versions. Supply only **new** quotes for the same vehicle and transaction, not the full history. Omit limits to inherit them.
+- Local file: `private/negotiations.sqlite3` (ignored by Git, **not encrypted**). Use synthetic or redacted input. Add `--db private/sandbox.sqlite3` before the subcommand for a separate workspace. No automatic dealer contact.
+- The CLI handles confirmed quotes. Messages, evidence, decisions, draft review and single-use simulated approvals are Python APIs tested in [test_memory.py](tests/test_memory.py), not a live negotiation service.
+
 ## Input contract
 
 Copy an example to `private/` for local experiments. One request contains an optional limits object and a chronological list of quotes for one negotiation thread. Each report compares against the previous quote, not all dealers. Use the same vehicle_id only for the same car. [Pydantic models](finance/models.py) define the fields.
@@ -26,6 +44,12 @@ Copy an example to `private/` for local experiments. One request contains an opt
 - Optional lease worksheet check: adjusted_cap, residual (dollars converted to cents), months, money_factor and monthly_tax_rate model a standard monthly-tax lease. Use base_monthly **before tax** to derive an implied factor. No lender base rate or markup is assumed.
 - Purchase: selling_price plus taxes, fees and addons not already included, minus unapplied_credits. Supply applicable tax amounts yourself. Loan principal is independent of OTD; fixed-rate estimates use unrounded installments for total interest. Actual lender rounding may differ.
 - Decimal calculations round displayed cents half up. Limits are individual checks, not approval. Confirm incentive eligibility, tax treatment and vehicle condition before interpreting cost deltas. No automatic deal ranking.
+
+## Lease signing breakdown
+
+Run `uv run python -m finance examples/itemized-lease.json`. The optional `due_at_signing_breakdown` explains the quoted total; it never adds charges to that total. Use `security_deposit` for the combined refundable deposits. Keep the top-level payment inclusion and refundable amount explicit for cash-flow calculations.
+
+A positive `signing.difference` is cash due beyond known components, not necessarily a down payment. Partial breakdowns can leave an unitemized balance. Conflicting totals or inconsistent first payments/deposits block scheduled cost until corrected. Optional `capitalized_fees` records fees already rolled into the lease; overlapping categories warrant review, not automatic removal.
 
 ## Design
 

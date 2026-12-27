@@ -30,8 +30,64 @@ def terms(**overrides):
     return run({"quotes": [q]})[0]["terms"]
 
 
+def test_itemized_signing_no_double_count():
+    result = run(sample("itemized-lease"))[0]
+    assert result["signing"]["status"] == "balanced"
+    assert result["signing"]["known_total"] == 494000
+    assert result["cost"]["scheduled"] == 494000 - 65000 + 35 * 65000
+
+
+def test_zero_down_with_upfront_fees_and_multiple_deposits():
+    data = sample("itemized-lease")
+    q = data["quotes"][0]
+    q.update(due_at_signing=359000, refundable_in_due=130000)
+    q["due_at_signing_breakdown"].update(
+        capitalized_cost_reduction=0, security_deposit=130000
+    )
+    report = run(data)[0]
+    assert report["signing"]["difference"] == 0
+    assert report["cost"]["scheduled"] == 229000 + 35 * 65000
+
+
+def test_true_sign_and_drive():
+    data = sample()
+    data["quotes"][0].update(first_payment_included=False, due_at_signing=0)
+    first = run(data)[0]
+    assert first["signing"]["status"] == "balanced"
+    assert first["cost"]["scheduled"] == 36 * 65000
+
+
+@pytest.mark.parametrize(
+    "field", ["first_payment", "security_deposit", "acquisition_fee", "upfront_taxes"]
+)
+def test_contradictory_breakdown_blocks_cost(field):
+    data = sample("itemized-lease")
+    data["quotes"][0]["due_at_signing_breakdown"][field] += (
+        1 if field != "upfront_taxes" else -1
+    )
+    report = run(data)[0]
+    assert report["signing"]["status"] == "conflict"
+    assert "blocked" in report["cost"]
+
+
+def test_partial_and_duplicate_fees():
+    data = sample()
+    data["quotes"][0]["due_at_signing_breakdown"] = {"acquisition_fee": 0}
+    data["quotes"][1].update(
+        due_at_signing_breakdown={"acquisition_fee": 92500},
+        capitalized_fees={"acquisition_fee": 92500},
+    )
+    result = run(data)[1]["signing"]
+    assert result["check_possible_duplicates"] == ["acquisition_fee"]
+    assert result["difference"] == 111500
+    assert result["changes"]["acquisition_fee"] == 92500
+    assert "capitalized_cost_reduction" not in result["known_components"]
+
+
 def test_lower_payment_costs_more():
     first, second = run(sample())
+    assert second["signing"]["difference"] == 204000
+    assert second["signing"]["status"] == "unitemized"
     assert first["cost"]["scheduled"] == 2340000
     assert second["cost"] == {"scheduled": 2400000, "effective_monthly": 66667}
     assert second["vs_previous"] == {

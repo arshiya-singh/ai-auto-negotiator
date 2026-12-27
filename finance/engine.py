@@ -120,9 +120,49 @@ def purchase_cost(q: Purchase) -> dict:
     return result
 
 
+def signing_analysis(q: Lease) -> dict:
+    """Reconcile known components against the quoted cash due, never add them twice."""
+    parts = q.due_at_signing_breakdown
+    items = parts.model_dump(exclude_none=True) if parts else {}
+    conflicts = []
+    first = q.monthly_with_tax if q.first_payment_included else None
+    if q.first_payment_included is False:
+        first = 0
+    for key, amount in (
+        ("first_payment", first),
+        ("security_deposit", q.refundable_in_due),
+    ):
+        if amount is not None and items.setdefault(key, amount) != amount:
+            conflicts.append(key)
+    known = sum(items.values())
+    result: dict = {"known_components": items, "known_total": known}
+    if q.due_at_signing is None:
+        result["status"] = "missing_total"
+    else:
+        gap = q.due_at_signing - known
+        result["difference"] = gap
+        if gap < 0 or (gap and parts and items.keys() == parts.model_dump().keys()):
+            conflicts.append("due_at_signing")
+        result["status"] = "unitemized" if gap else "balanced"
+    if conflicts:
+        result.update(status="conflict", conflicts=conflicts)
+    duplicates = [
+        name
+        for name, amount in (q.capitalized_fees or {}).items()
+        if amount and items.get(name)
+    ]
+    if duplicates:
+        result["check_possible_duplicates"] = duplicates
+    return result
+
+
 def analyze(q, limits):
     if isinstance(q, Lease):
-        result = {"cost": lease_cost(q), "terms": lease_terms(q)}
+        signing = signing_analysis(q)
+        cost = lease_cost(q)
+        if signing["status"] == "conflict":
+            cost = {"blocked": "Reconcile signing amounts before computing lease cost"}
+        result = {"cost": cost, "terms": lease_terms(q), "signing": signing}
         checks = {
             "max_monthly": q.monthly_with_tax,
             "max_due": q.due_at_signing,
@@ -199,5 +239,16 @@ def evaluate(request: Request) -> list[dict]:
                     reports[-1]["cost"],
                     report["cost"],
                 )
+                if (
+                    isinstance(quote, Lease)
+                    and "scheduled_change" in report["vs_previous"]
+                ):
+                    before = reports[-1]["signing"]["known_components"]
+                    after = report["signing"]["known_components"]
+                    report["signing"]["changes"] = {
+                        k: v - before[k]
+                        for k, v in after.items()
+                        if k in before and v != before[k]
+                    }
             reports.append(report)
         return reports

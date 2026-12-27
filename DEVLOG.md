@@ -44,6 +44,18 @@
 
 - The zero-interest test passed at runtime but supplied a string where a Decimal was declared. Fixed the input, optional field checks and result types. Added Pyright to the local `make check` gate. Verified 0 type errors and 26 passing tests.
 
+## Milestone 2 — data and memory
+
+- Prompt: “Incredible. Let's move onto the next milestone”. Added SQLite history using the standard library instead of an ORM: a local buyer needs explicit transactions and foreign keys, not a server or search index.
+- Preserved case limits, dealer-specific quote versions, evidence and decision history. A review is session-only. Two sessions cannot advance one draft twice. A failed write rolls back both simulated messages.
+- Iteration: added a multi-dealer CLI and prevented a reviewed rejection from reviving an outdated decision. Fixed type narrowing and a default argument flagged by validation.
+- Validation: make check passed (44 tests, including 18 memory cases). Ran start, add, list, show and append in separate processes against a temporary database. Appending dealer A's third version left dealer B at one. No real quotes, network calls or messages used.
+
+## Lease refinement — cash due at signing
+
+- Buyer asked why the first payment and initial cash due matched. Kept SUV-1 unchanged and added an optional itemization, reconciliation and checks for overlapping capitalized fees. The revised SUV-1 quote leaves $2,040 unexplained, not necessarily a down payment.
+- Added synthetic cases for no cash due, zero down with fees, combined deposits, inconsistent amounts and partial disclosures.
+
 ## References
 
 - Gen Academy Week 3 Project Handout (Dec 2026), pp. 3–4 and 7–10. Submit Google Doc (overview, datasets, prompts, iterations, learnings), demo ≤5 minutes and GitHub link.

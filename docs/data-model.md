@@ -2,6 +2,12 @@
 
 Design for the local, single-buyer MVP. SQLite is the source of truth. Chat explains the records; it does not replace them.
 
+## Milestone 2 implementation
+
+[Store](../memory/__init__.py) uses Python's built-in sqlite3 and a [versioned schema](../memory/schema.sql). One local session per workspace; call select_thread when changing the active thread. A Review is session-only. Only an explicit approve_simulation call records consumption and a caller-supplied scripted exchange atomically. It cannot contact anyone. A pending reply must be reviewed before another simulation. The storage layer expects already redacted, privacy-checked text.
+
+The tables below describe the target model. Currently vehicle identity uses a case-local vehicle ID and optional description. Financial payloads use the Milestone 1 models. Reports are recomputed under current limits, not historical policy snapshots. A separate approval row records consumption, not reusable pending authorization. LangGraph checkpoints, automatic extraction, draft generation and simulator behavior belong to later milestones.
+
 ## What belongs together?
 
 A **case** is one shopping decision, e.g. “Replace my SUV.” A **thread** tracks one dealer, one vehicle and one transaction type within that case. A **quote** is one confirmed snapshot of that offer, not a running total or a chat message.

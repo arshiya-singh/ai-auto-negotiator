@@ -26,6 +26,19 @@ class Limits(Record):
     min_annual_miles: int | None = Field(default=None, strict=True, gt=0)
 
 
+class SigningBreakdown(Record):
+    """Amounts actually collected at signing; security_deposit aggregates refundable deposits."""
+
+    first_payment: Cents | None = None
+    capitalized_cost_reduction: Cents | None = None
+    acquisition_fee: Cents | None = None
+    registration_fee: Cents | None = None
+    documentation_fee: Cents | None = None
+    upfront_taxes: Cents | None = None
+    security_deposit: Cents | None = None
+    other_fees: Cents | None = None
+
+
 class Lease(Record):
     kind: Literal["lease"]
     vehicle: Vehicle
@@ -33,6 +46,16 @@ class Lease(Record):
     annual_miles: int | None = Field(None, strict=True, gt=0)
     monthly_with_tax: Cents | None = None
     due_at_signing: Cents | None = None
+    due_at_signing_breakdown: SigningBreakdown | None = None
+    capitalized_fees: (
+        dict[
+            Literal[
+                "acquisition_fee", "registration_fee", "documentation_fee", "other_fees"
+            ],
+            Cents,
+        ]
+        | None
+    ) = None
     first_payment_included: bool | None = Field(None, strict=True)
     refundable_in_due: Cents | None = None
     other_required_costs: Cents | None = None

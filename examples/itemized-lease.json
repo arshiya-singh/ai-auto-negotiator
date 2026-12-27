@@ -1,0 +1,27 @@
+{
+  "quotes": [
+    {
+      "kind": "lease",
+      "vehicle": {
+        "vehicle_id": "SUV-3"
+      },
+      "months": 36,
+      "annual_miles": 10000,
+      "monthly_with_tax": 65000,
+      "due_at_signing": 494000,
+      "first_payment_included": true,
+      "refundable_in_due": 65000,
+      "other_required_costs": 0,
+      "due_at_signing_breakdown": {
+        "first_payment": 65000,
+        "capitalized_cost_reduction": 200000,
+        "acquisition_fee": 92500,
+        "registration_fee": 45000,
+        "documentation_fee": 8500,
+        "upfront_taxes": 18000,
+        "security_deposit": 65000,
+        "other_fees": 0
+      }
+    }
+  ]
+}
