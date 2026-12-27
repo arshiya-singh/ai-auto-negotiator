@@ -8,10 +8,13 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from inference.local import LocalGemma
 from memory import Store
 
 from . import Detail, Search
 from .client import research
+from .intelligence import VERIFY_AFTER_DAYS, compare_inventory
+from .sample import sample_inventory
 
 
 def summary(report: dict) -> str:
@@ -45,9 +48,13 @@ def summary(report: dict) -> str:
         )
         if row.get("in_transit"):
             lines.append("  In transit: not on the lot.")
-        if row["provider_freshness"] != "fresh" or age is None or age >= 7:
+        if (
+            row["provider_freshness"] != "fresh"
+            or age is None
+            or age >= VERIFY_AFTER_DAYS
+        ):
             lines.append(
-                "  Check availability: source date is old or freshness is unconfirmed."
+                "  Check availability and advertised price before relying on this listing."
             )
     if report["skipped_rows"]:
         lines.append(f"Skipped {report['skipped_rows']} malformed or duplicate row(s).")
@@ -57,6 +64,52 @@ def summary(report: dict) -> str:
             f"Saved evidence {saved['evidence_id']} for thread {saved['thread']}, quote v{saved['version']}."
         )
     lines.append("Asking prices only. Confirm availability; not OTD or lease terms.")
+    return "\n".join("".join(c for c in line if c.isprintable()) for line in lines)
+
+
+def comparison_summary(review: dict) -> str:
+    lines = [f"{review['source']} | reviewed {review['reviewed_at']}"]
+    if review["retrieved_at"]:
+        lines.append(f"Snapshot retrieved {review['retrieved_at']}")
+    if "target" in review:
+        target = review["target"]
+        lines.append(
+            f"{target['condition']} {target['year']} {target['make']} {target['model']} {target['trim']}"
+        )
+    if review["eligible"]:
+        lines.append(
+            f"{len(review['eligible'])} screened asking price(s): ${review['low_cents'] / 100:,.2f} to ${review['high_cents'] / 100:,.2f}"
+        )
+        for car in review["eligible"]:
+            age = car["age_days"]
+            miles = car["miles"] if car["miles"] is not None else "unknown"
+            distance = (
+                car["distance_miles"]
+                if car["distance_miles"] is not None
+                else "unknown"
+            )
+            lines.append(
+                f"#{car['id']} {car['dealer']} | {car['vin']} | ${car['asking_price_cents'] / 100:,.2f} | "
+                f"{age} day{'s' if age != 1 else ''} old | {miles} mi odometer | "
+                f"{distance} mi away | {car['drivetrain'] or 'unknown drivetrain'}"
+                + (
+                    " | Verify availability and price"
+                    if car["verify_availability"]
+                    else ""
+                )
+            )
+    for excluded in review["excluded"]:
+        lines.append(f"Excluded #{excluded['id']}: {', '.join(excluded['issues'])}")
+    if "nomination" in review:
+        pick = review["nomination"]
+        value = pick["value"] if pick["value"] is not None else "not listed"
+        lines.append(
+            f"Gemma: inspect #{pick['candidate']} first. Verify {pick['check'].replace('_', ' ')} ({value}) before relying on this comparison."
+        )
+        lines.extend(f"  {contrast}" for contrast in pick["contrasts"])
+    if "reason" in review:
+        lines.append(review["reason"])
+    lines.append(review["notice"])
     return "\n".join("".join(c for c in line if c.isprintable()) for line in lines)
 
 
@@ -71,6 +124,22 @@ def parser_for_market():
     search.add_argument("--radius", type=int, default=50)
     search.add_argument("--limit", type=int, default=5)
     search.add_argument("--trim")
+    search.add_argument(
+        "--compare",
+        action="store_true",
+        help="Screen this search and nominate a listing using local Gemma",
+    )
+    compare = cmds.add_parser(
+        "compare",
+        help="Review a synthetic sample or one saved search without contacting CarEdge",
+    )
+    source = compare.add_mutually_exclusive_group(required=True)
+    source.add_argument("--demo", action="store_true")
+    source.add_argument(
+        "--saved", nargs=3, type=int, metavar=("THREAD", "VERSION", "EVIDENCE")
+    )
+    compare.add_argument("--screen-only", action="store_true", help="Skip Gemma")
+    compare.add_argument("--summary", action="store_true")
     detail = cmds.add_parser("detail")
     detail.add_argument("vin", type=str.upper)
     detail.add_argument(
@@ -105,8 +174,35 @@ def main():
     command = args.pop("command")
     target = args.pop("attach", None)
     concise = args.pop("summary", False)
+    compare = args.pop("compare", False)
     identifier = None
     try:
+        if command == "compare":
+            if args["demo"]:
+                snapshot = sample_inventory()
+            else:
+                if not db.is_file():
+                    parser.error("No local database. Start a shopping case first.")
+                thread, version, evidence = args["saved"]
+                with Store(db) as store:
+                    snapshots = store.market_history(thread, version)
+                snapshot = next(
+                    (
+                        item["report"]
+                        for item in snapshots
+                        if item["evidence_id"] == evidence
+                    ),
+                    None,
+                )
+                if snapshot is None:
+                    parser.error("No such market evidence on that thread and version.")
+            review = compare_inventory(
+                snapshot, provider=None if args["screen_only"] else LocalGemma()
+            )
+            print(
+                comparison_summary(review) if concise else json.dumps(review, indent=2)
+            )
+            return
         if command == "saved" or target:
             if not db.is_file():
                 parser.error("No local database. Start a shopping case first.")
@@ -126,6 +222,8 @@ def main():
             else Detail.model_validate(args)
         )
         result = asyncio.run(research(query))
+        if compare:
+            result["comparison"] = compare_inventory(result, provider=LocalGemma())
         if target and identifier is not None and result["status"] == "ok":
             with Store(db) as store:
                 evidence_id = store.attach_market(
@@ -137,6 +235,8 @@ def main():
                 "evidence_id": evidence_id,
             }
         print(summary(result) if concise else json.dumps(result, indent=2))
+        if compare and concise:
+            print(comparison_summary(result["comparison"]))
         if result["status"] in ("unavailable", "not_found"):
             raise SystemExit(1)
     except ValidationError as exc:

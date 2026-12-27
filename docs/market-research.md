@@ -1,8 +1,40 @@
-# Milestone 3: market research
+# Market research
+
+## Stage 8 — Market Intelligence
+
+The model does not set prices or calculate a valuation. Python checks listings against the **search filters**, not against a guessed identity for a local vehicle ID. Verify the filters describe the selected car before attaching anything. A comparison is a shortlist for review, not proof that packages, incentives, condition or lease terms match.
+
+- Require the same year, make, model, condition and trim, a positive asking price, provider freshness marked fresh, and a dated listing less than 14 days old. At 7–13 days keep the price and flag it for an availability and price check. Skip in-transit listings, known out-of-radius dealers, negative odometers, used/certified cars without mileage and repeat VINs. Unknown distance or missing new-car mileage remains unknown. This window is local policy, not a claim about CarEdge’s freshness window or whether an older listing sold.
+- Python shows all qualifying asks, the range and exclusion reasons. With two or more matches, local Gemma weighs mileage, proximity, recency and equipment. It receives listing numbers and comparison attributes, not the price fields, dealer names, VINs, ZIP, quote or buyer limits. It must return an eligible number and a field to verify. Python supplies actual values and contrasts from the snapshot. Invalid output or an offline model leaves the screened list intact.
+- Zero matches, missing trim or failed research means quote-only analysis. The separate `compare --demo` command never contacts CarEdge and cannot attach synthetic inventory. It is not an automatic substitute for unavailable market data.
+
+### Manual checks
+
+Run the two demo commands in the README. Listing 1 (ten days old) should remain eligible with a reminder. Listings 3–5 should be excluded for age, trim and transit respectively. Only the model-enabled command should nominate #1 or #2 with Gemma loaded. A different nomination cannot change the prices.
+
+For an optional live storage check, use a fresh temporary database and the synthetic case below. Search sends public sample filters to CarEdge. The attachment demonstrates scope only; the generic SUV is not a verified BMW.
+
+```bash
+db="$(mktemp -d)/stage8.sqlite3"
+uv run python -m memory --db "$db" start "Sample" "Dealer A" examples/lease.json
+uv run python -m market --db "$db" search --zip 95113 --make BMW --model X3 --year 2026 --condition new --trim "30 xDrive" --compare --summary --attach 1 2
+```
+
+If a snapshot was saved, use its evidence ID as the third number below. A successful search can save raw listing facts even when the comparison excludes all rows. Unavailable or empty searches save nothing. Never interpret an attachment alone as an endorsement.
+
+```bash
+uv run python -m market --db "$db" compare --saved 1 2 1 --screen-only --summary
+uv run python -m market --db "$db" saved 1 1
+uv run python -m memory --db "$db" show 1
+```
+
+Replay checks the exact thread, quote version and evidence ID, recalculates age and writes nothing. Omit `--screen-only` to request a new local nomination. The first version should have no evidence and the scheduled change should remain 60000 cents.
+
+## Milestone 3: inventory tools
 
 The application uses the [CarEdge remote MCP server](https://mcp.caredge.com/) directly. No Pi connector, sign-in or LLM is required. The client uses inventory_search and vehicle_get. If a detail lookup explicitly returns not_found, it sends just the VIN to CarEdge’s decode_vin tool (NHTSA vPIC). A specs_only result is not evidence of a listing, cannot be attached as a price comparable and does not verify stock. Searches send explicit filters including ZIP. Details send a VIN and optional dealer slug. No tool sends the local quote, case limits, messages, buyer identity or draft text. CarEdge can log requests; use public listing examples.
 
-## Manual acceptance
+### Manual acceptance
 
 Run from the repo root in one terminal. Use a fresh temporary location to avoid touching personal cases:
 
@@ -28,7 +60,7 @@ uv run python -m market --db "$db" saved 1 2
 uv run python -m memory --db "$db" show 1
 ```
 
-## Interpretation and limits
+### Interpretation and limits
 
 - One page only, default five records, maximum 20. Radius defaults to 50 miles, maximum 250. Optional trim filter: `--trim "30 xDrive"`. Provider matching may include longer model names. This is candidate inventory, not a statistically representative market valuation.
 - Output preserves source timestamps and provider labels. The summary flags listings at least seven days old as a local caution, not an assertion that a car sold. Age is measured at retrieval. Unavailable amounts are omitted, not converted to zero.

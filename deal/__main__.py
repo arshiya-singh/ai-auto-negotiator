@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from finance.engine import evaluate
 from finance.models import Request, Vehicle
-from inference.local import LocalModel, ModelError, local_client
+from inference.local import LocalGemma, ModelError
 from memory import Store
 
 from . import FIELDS, FIRST, Kind, Proposal, extract
@@ -19,10 +19,7 @@ from . import FIELDS, FIRST, Kind, Proposal, extract
 def propose(kind: Kind, text: str, manual: bool) -> Proposal:
     if not manual:
         try:
-            with local_client() as client:
-                model = LocalModel.connect(client, "google/gemma-4-e4b")
-                model.thinking = False
-                return extract(model, kind, text)
+            return extract(LocalGemma(), kind, text)
         except (
             ModelError,
             httpx.HTTPError,

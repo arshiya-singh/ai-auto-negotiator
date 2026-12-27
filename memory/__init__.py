@@ -290,6 +290,10 @@ class Store:
             self._active(thread_id)
             if self.quote_id(thread_id, version) != expected_id:
                 raise ValueError("Quote changed during research")
+            if report.get("source") != "CarEdge MCP":
+                raise ValueError(
+                    "Only CarEdge snapshots can be attached as market evidence"
+                )
             if report.get("status") != "ok" or not report.get("listings"):
                 raise ValueError("No listings to save")
             return self.evidence(expected_id, "CarEdge MCP", report)

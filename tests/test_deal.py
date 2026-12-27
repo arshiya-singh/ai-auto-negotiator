@@ -12,6 +12,7 @@ from deal import FIELDS, FIRST, Proposal, extract
 from deal import __main__ as cli
 from finance.engine import evaluate
 from finance.models import Lease, Limits, Request, Vehicle
+from inference.local import LocalModel
 from memory import Store
 
 EXAMPLES = Path(__file__).parents[1] / "examples"
@@ -162,7 +163,7 @@ def db(tmp_path):
 
 def invoke(monkeypatch, db, args, answers, provider=None):
     connect = Mock(return_value=provider)
-    monkeypatch.setattr(cli.LocalModel, "connect", connect)
+    monkeypatch.setattr(LocalModel, "connect", connect)
     monkeypatch.setattr("sys.argv", ["deal", "--db", str(db), *map(str, args)])
     monkeypatch.setattr("builtins.input", lambda _: next(answers))
     cli.main()

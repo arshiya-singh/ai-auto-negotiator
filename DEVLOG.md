@@ -120,6 +120,16 @@
 - Buyer confirmed all five manual checks passed: initial lease, revision, correction and cancellation, purchase discrepancy and regression suite.
 - Next: connect the reviewer to orchestration, selective market research and bounded strategy, then validate the approval → simulated reply → review loop. Keep the demo and evaluation separate.
 
+## Stage 8 — Market Intelligence (accepted)
+
+- Prompt: “yes, commit and push stage 7 and then begin stage 8”. Reused CarEdge search, the existing one-retry policy, quote-scoped snapshots and Gemma with thinking requested off. A lazy local adapter now serves both reviewers. Only call Gemma for a choice among multiple screened listings.
+- The explicit five-row synthetic sample screened to two asks ($56,250–$57,400). Gemma picked #2 and flagged mileage for verification. No model call in screening-only mode. Use the same range regardless of the model's pick. Never silently replace a failed search with demo data.
+- Live public-filter smoke test: CarEdge marked five results fresh but listing timestamps were ten days old. All were excluded under the local seven-day rule. A temporary SQLite round trip reproduced the exclusions and preserved the confirmed quote and financial report. No live responses stored in Git. Rechecked Stage 7 extraction after sharing the adapter.
+- `make check`: 148 offline tests passed, including 30 new cases. Model selection tested live on synthetic listings; the live CarEdge run exercised the no-match-after-screening path, not a live nomination.
+- Buyer questioned excluding provider-fresh listings after seven days. Widened the local window to 14 days, with a verification reminder at 7–13 days. This is not a verified CarEdge cutoff. Repeating the live search retained four ten-day-old BMW listings ($57,250–$57,645) from one dealer, excluded one in transit and produced a Gemma nomination with a drivetrain check. Updated the synthetic demo to exercise both thresholds. `make check` passed 152 tests.
+- Buyer accepted Stage 8 and confirmed the live BMW comparison and `make check`. All qualifying vehicles came from one store; these are not independent competing offers.
+- Next: pass screened evidence or an explicit quote-only result to the negotiation strategist. The specialist modules are not yet a complete orchestrated workflow.
+
 ## References
 
 - Gen Academy Week 3 Project Handout (Dec 2026), pp. 3–4 and 7–10. Submit Google Doc (overview, datasets, prompts, iterations, learnings), demo ≤5 minutes and GitHub link.

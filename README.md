@@ -2,7 +2,7 @@
 
 A negotiation-first web app for US car shoppers. Bring a dealer quote, see what changed, and decide what to ask for next.
 
-**Status:** Stage 7 — local Deal Intelligence reviewer, financial calculations, SQLite history and read-only US inventory research through CarEdge MCP. No multi-agent orchestration, web UI or dealer outreach yet.
+**Status:** Stage 8 — local Deal Intelligence and Market Intelligence reviewers, financial calculations, SQLite history and read-only US inventory research through CarEdge MCP. No multi-agent orchestration, web UI or dealer outreach yet.
 
 ## Review dealer text with Gemma 4 E4B
 
@@ -60,6 +60,17 @@ make check  # locked sync, compilation, formatting, lint, Pyright, pytest
 ```
 
 The two synthetic lease offers show a $40 lower payment but $600 higher scheduled cost. The purchase has a $500 discrepancy. The CLI returns **USD cents**: 60000 means $600. Positive changes mean the new amount is higher. Differences are dealer minus calculated amounts.
+
+## Compare inventory with the Market Intelligence Agent
+
+```bash
+uv run python -m market compare --demo --summary
+uv run python -m market compare --demo --screen-only --summary
+```
+
+The labeled synthetic sample needs no CarEdge connection. Both commands should screen five listings down to two asking prices ($56,250–$57,400). The first also asks local Gemma which listing to inspect first and what to verify. The second runs without inference. Neither writes evidence.
+
+For a live search, add `--trim "30 xDrive" --compare` to the example below. If no listings qualify, continue with confirmed quote terms only. See [screening rules and saved comparisons](docs/market-research.md#stage-8--market-intelligence).
 
 ## Research US listings
 

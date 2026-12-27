@@ -71,6 +71,16 @@ class LocalModel:
         return response.json()
 
 
+class LocalGemma:
+    """Connect lazily: code-only routes never need a running LM Studio server."""
+
+    def complete(self, request: dict[str, Any]) -> dict[str, Any]:
+        with local_client() as client:
+            model = LocalModel.connect(client, "google/gemma-4-e4b")
+            model.thinking = False
+            return model.complete(request)
+
+
 def local_client() -> httpx.Client:
     return httpx.Client(
         base_url="http://127.0.0.1:1234",
