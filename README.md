@@ -2,7 +2,25 @@
 
 A negotiation-first web app for US car shoppers. Bring a dealer quote, see what changed, and decide what to ask for next.
 
-**Status:** Stage 8 — local Deal Intelligence and Market Intelligence reviewers, financial calculations, SQLite history and read-only US inventory research through CarEdge MCP. No multi-agent orchestration, web UI or dealer outreach yet.
+**Status:** Stage 9 — three local specialists for deal review, inventory comparisons and negotiation strategy. Python handles calculations and constraints. SQLite stores confirmed quotes, evidence, decisions and drafts. No multi-agent orchestration, web UI or dealer outreach yet.
+
+## Ask the Negotiation Strategy Agent
+
+Use an existing confirmed thread or start a temporary example. With Gemma loaded in LM Studio, run:
+
+```bash
+DB="$(mktemp -d)/strategy.sqlite3"
+uv run python -m memory --db "$DB" start SUV "Dealer A" examples/lease.json >/dev/null
+uv run python -m strategy --db "$DB" 1 --save
+uv run python -m strategy --db "$DB" 1 --firm
+uv run python -m memory --db "$DB" start Sedan "Dealer B" examples/purchase.json >/dev/null
+uv run python -m strategy --db "$DB" 2
+```
+
+- The lease revision costs $600 more and exceeds the configured cash limit. Expect a counter requesting the same term and mileage with only the first payment due at signing. The private explanation is separate from the dealer draft. With `--save`, type `save` to store this decision and draft locally. Anything else cancels. Saving does **not** approve, send or simulate anything.
+- `--firm` means **you** confirm the dealer refuses further changes. The same over-limit lease now calls for walking away, with no draft. The purchase calls for clarification of a $500 discrepancy. By default both are previews. Use `--rules-only` to skip inference.
+- The argument is a thread ID. Only the latest confirmed quote in an open case is considered. Review pending replies first. A saved inventory search on that version is screened again locally. One store's listings are not independent offers. No new CarEdge search runs here.
+- Python handles missing terms, cost changes and hard limits. For counters Gemma selects an allowed tactic and tone. Python assembles the message from reviewed wording and verified terms, not arbitrary generated prose. Invalid model output falls back to a labeled rules-based draft. No automatic acceptance or disclosure of budget amounts.
 
 ## Review dealer text with Gemma 4 E4B
 
@@ -96,7 +114,7 @@ uv run python -m memory show 2
 - `add` takes a **case ID** and creates a distinct dealer. `show` takes a **thread ID**. It recalculates reports under the current case limits. Amounts are cents.
 - For a revised quote use `uv run python -m memory append 1 private/revision.json --after 2`. This expects thread 1 to have exactly two confirmed versions. Supply only **new** quotes for the same vehicle and transaction, not the full history. Omit limits to inherit them.
 - Local file: `private/negotiations.sqlite3` (ignored by Git, **not encrypted**). Use synthetic or redacted input. Add `--db private/sandbox.sqlite3` before the subcommand for a separate workspace. No automatic dealer contact.
-- The CLI handles confirmed quotes. Messages, evidence, decisions, draft review and single-use simulated approvals are Python APIs tested in [test_memory.py](tests/test_memory.py), not a live negotiation service.
+- The CLI handles confirmed quotes. Draft review and single-use simulated approvals are Python APIs tested in [test_memory.py](tests/test_memory.py), not a live negotiation service.
 
 ## Input contract
 

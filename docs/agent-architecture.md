@@ -12,6 +12,12 @@
 
 LangGraph coordinates these roles with ordinary conditional edges, not a supervisor model. No separate calculator, memory, approval or message-sending agent.
 
+## Stage 9 implementation
+
+The three specialists are independently callable. The strategy CLI reads the latest confirmed version, recalculates costs and screens the latest saved inventory search on that version. It labels one-store evidence separately. No listing is a competing quote. It does not run a new search, send dealer text to the strategist or pass the buyer's numeric limits to the model.
+
+The strategy policy selects clarification, a bounded counter, waiting, walking away or final buyer review. Only a counter with multiple eligible tactics needs a model call. Gemma selects a tactic key and tone; Python renders the dealer message from approved clauses. Preview is read-only. An explicit save records the decision and optional draft atomically after rechecking context. Later orchestration must still obtain a separate simulation approval.
+
 ## Execution path
 
 See the [workflow diagrams](workflow.md) for conditional routes, buyer pauses and the simulator loop.

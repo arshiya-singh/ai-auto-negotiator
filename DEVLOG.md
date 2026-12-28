@@ -130,6 +130,13 @@
 - Buyer accepted Stage 8 and confirmed the live BMW comparison and `make check`. All qualifying vehicles came from one store; these are not independent competing offers.
 - Next: pass screened evidence or an explicit quote-only result to the negotiation strategist. The specialist modules are not yet a complete orchestrated workflow.
 
+## Stage 9 — Negotiation Strategy (accepted)
+
+- Prompt context: proceed to the negotiation strategist after accepting Stage 8. Use confirmed terms and distinguish one store's inventory from competing offers. Keep private analysis separate from any dealer draft.
+- Implemented bounded planning: code handles firm refusals, constraints, missing terms, unmatched offers and discrepancies. Gemma selects a tactic and tone for eligible counters. Render only predefined clauses populated with verified terms. Invalid tactics and free-form model text cannot become dealer messages. Explicit local save rechecks quote, policy, evidence, messages and decision state; no approval is granted.
+- Data: synthetic lease and purchase examples, an add-on revision, synthetic inventory and temporary SQLite. Live Gemma selected matching upfront terms after a $600 lease cost increase, and removal of optional add-ons when a $1,000 discount was offset by $1,995 in add-ons. A firm limit breach produced walk_away without a draft. The $500 OTD discrepancy produced a clarification. Confirmed one saved decision and draft with no outgoing message.
+- Validation: 180 offline tests passed, including 28 new strategy cases. The buyer confirmed Stage 9 manual validation passed. These are development checks, not the final end-to-end evaluation. Next: orchestrate the specialists, pause for buyer review and route a simulated reply back to intake.
+
 ## References
 
 - Gen Academy Week 3 Project Handout (Dec 2026), pp. 3–4 and 7–10. Submit Google Doc (overview, datasets, prompts, iterations, learnings), demo ≤5 minutes and GitHub link.

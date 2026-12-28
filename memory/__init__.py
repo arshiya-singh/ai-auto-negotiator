@@ -17,6 +17,16 @@ class Review:
     message_id: int
 
 
+@dataclass(frozen=True)
+class AdviceContext:
+    thread_id: int
+    version: int
+    policy_revision: int
+    last_message: int
+    last_decision: int
+    evidence_ids: tuple[int, ...]
+
+
 class Store:
     """One workspace session. Writes serialize before checking versions."""
 
@@ -315,6 +325,52 @@ class Store:
             source,
             json.dumps(facts),
         )
+
+    def advice_context(self, thread_id: int) -> AdviceContext:
+        """Capture what the strategist reviewed; no pending reply may be skipped."""
+        thread = self._active(thread_id)
+        quote = self._one(
+            """SELECT id,version FROM quotes WHERE thread_id=? ORDER BY version DESC LIMIT 1""",
+            thread_id,
+        )
+        messages = self._one(
+            "SELECT COALESCE(MAX(id),0), MAX(pending) FROM messages WHERE thread_id=?",
+            thread_id,
+        )
+        if messages[1]:
+            raise ValueError("Review the pending dealer reply before requesting advice")
+        decision = self._one(
+            "SELECT COALESCE(MAX(id),0) FROM decisions WHERE quote_id=?", quote["id"]
+        )
+        evidence = self.db.execute(
+            "SELECT id FROM evidence WHERE quote_id=? ORDER BY id", (quote["id"],)
+        )
+        return AdviceContext(
+            thread_id,
+            quote["version"],
+            thread["policy_revision"],
+            messages[0],
+            decision[0],
+            tuple(row[0] for row in evidence),
+        )
+
+    def record_advice(
+        self, context: AdviceContext, action: str, explanation: str, body: str | None
+    ) -> tuple[int, int | None]:
+        """Atomically save local advice, never an approval or an outgoing message."""
+        with self._write():
+            if self.advice_context(context.thread_id) != context:
+                raise ValueError("Strategy context changed; request fresh advice")
+            decision = self.decide(
+                context.thread_id,
+                context.version,
+                context.policy_revision,
+                action,
+                explanation,
+                context.evidence_ids,
+            )
+            draft = self.draft(decision, body) if body is not None else None
+            return decision, draft
 
     def decide(
         self,
