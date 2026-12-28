@@ -2,9 +2,29 @@
 
 A negotiation-first web app for US car shoppers. Bring a dealer quote, see what changed, and decide what to ask for next.
 
-**Status:** Stage 10 — a local LangGraph workflow coordinates deal review, inventory comparison and negotiation strategy. Python handles calculations and constraints. SQLite stores confirmed terms, evidence, decisions, drafts and simulated replies. CLI only; no real dealer contact.
+**Stage 11: local buyer workspace.** Review offers, draft a counter and simulate one exchange. LangGraph coordinates the three specialists. Python calculates costs and enforces limits. Only the buyer can confirm terms. No real dealer contact.
 
-## Run a complete simulated negotiation
+## Start the web app
+
+Install [uv](https://docs.astral.sh/uv/). For local inference, serve `google/gemma-4-e4b` from LM Studio at `127.0.0.1:1234`. From the project root:
+
+```bash
+uv sync --locked
+uv run --locked python -m web
+```
+
+Open **[http://127.0.0.1:8765](http://127.0.0.1:8765)** in one tab. No frontend build, API keys or cloud inference required. Stop the server with Ctrl+C. Add `--manual` to skip inference and enter all terms yourself. Add `--db "$(mktemp -d)/demo.sqlite3"` to start fresh. The default `private/workspace.sqlite3` persists between runs and is **not encrypted**. Use synthetic or redacted text and labels only. This is a single-user loopback app, not a hosted service.
+
+1. Choose **SUV lease**. The $40 monthly drop actually costs $600 more overall. Open **Show calculation** to see why.
+2. Optionally enable **Simulation settings → Show synthetic market screen**. Choose **Draft counteroffer**. Review private guidance separately from the dealer draft. Editing the greeting requires another review. **Save draft** only saves locally.
+3. **Approve for simulation** records one scripted exchange. Check the reply against its source. After any edits, choose **Update preview**, then **Confirm new quote**. Expect $22,320, down $1,680 from quote 2. These are fictional offers, not real savings.
+4. To try your own synthetic example, choose **+ New quote → Paste quote** with [this lease](examples/lease-initial.txt), then **+ Add revision** with [these revised terms](examples/lease-revised.txt). Enter **dollars** in web forms; leave unknowns blank. Manual cases have no simulator.
+
+To remove a case, open **Cases → Delete case**. Review the listed dealers and vehicles before confirming. This deletes the entire case and all its history from the local database, with no undo.
+
+See [workspace behavior and checks](docs/ui-ux.md) for purchase, restart and historical review. Guided questions are read-only, not open-ended chat. The web app screens existing market evidence or a labeled example; live lookup is separate.
+
+## Run the same negotiation from the CLI
 
 Load `google/gemma-4-e4b` in LM Studio on localhost:1234. In one shell, from the repository root:
 
@@ -161,7 +181,7 @@ uv run python -m memory show 2
 - Local file: `private/negotiations.sqlite3` (ignored by Git, **not encrypted**). Use synthetic or redacted input. Add `--db private/sandbox.sqlite3` before the subcommand for a separate workspace. No automatic dealer contact.
 - The CLI handles confirmed quotes. The workflow CLI uses the single-use approval APIs tested in [test_memory.py](tests/test_memory.py); it is not a live negotiation service.
 
-## Input contract
+## Finance CLI input contract
 
 Copy an example to `private/` for local experiments. One request contains an optional limits object and a chronological list of quotes for one negotiation thread. Each report compares against the previous quote, not all dealers. Use the same vehicle_id only for the same car. [Pydantic models](finance/models.py) define the fields.
 

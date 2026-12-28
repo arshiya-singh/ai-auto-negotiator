@@ -150,6 +150,15 @@
 - Synthetic demos plus live local Gemma: matching upfront terms lowered scheduled cost by $1,680 to $22,320; purchase OTD fell $1,995 to $30,500. Stopped and resumed a pending purchase in a separate process. A firm refusal triggered walk-away; fixed add-ons triggered a price-offset request. Four one-time approvals, no duplicate exchanges or synthetic evidence attached. The inventory demo was labeled and separate from real price evidence.
 - `make check` passed 209 offline tests, including 22 graph checks. Buyer confirmed Stage 10 manual acceptance passed. These development scenarios are not a held-out success rate. Next: use the same graph and review events for the buyer workspace.
 
+## Stage 11 — Buyer-facing web application (accepted)
+
+- Prompt: finish the hybrid buyer workspace on top of Stage 10. Built a local Starlette/Uvicorn app with no frontend build. The browser displays financial reports and submits review events. SQLite and LangGraph remain responsible for durable history and approval checks. Manual alternatives share case limits but start their own history.
+- Kept guided questions read-only and dealer drafts separate from private advice. The app distinguishes unknown values from zero, marks unverifiable comparisons and shows which inventory needs availability checks. No live dealer or market calls from the app.
+- Iteration: a failed intake correction could overwrite the original citation on retry. Now validate a copy. Browser switching queues the selection and suppresses a late response. A deliberate second-tab approval returned HTTP 409 with no exchange recorded.
+- Buyer feedback: add case deletion. Grouped dealer threads under their case, with explicit confirmation of all affected vehicles and a transactional check of the reviewed thread IDs and version counts.
+- Validation: `make check` passed 228 offline tests, including 19 new HTTP cases. Ran JavaScript syntax checks and temporary Playwright scripts in Chrome with local Gemma, synthetic offers and isolated SQLite. Verified desktop and phone-width flows, quote correction, pending reply recovery, both refusals and manual alternatives. Simulated results: $22,320 lease and $30,500 purchase. Development checks only, not held-out evaluation or real savings.
+- Buyer confirmed all Stage 11 manual acceptance checks, including case deletion. Next: Stage 12 held-out evaluation and submission.
+
 ## References
 
 - Gen Academy Week 3 Project Handout (Dec 2026), pp. 3–4 and 7–10. Submit Google Doc (overview, datasets, prompts, iterations, learnings), demo ≤5 minutes and GitHub link.

@@ -103,9 +103,20 @@ class Store:
             case_id,
         )
 
-    def delete_case(self, case_id: int):
-        self._review = None
-        self.db.execute("DELETE FROM cases WHERE id=?", (case_id,))
+    def delete_case(
+        self, case_id: int, *, expected_threads: list[list[int]] | None = None
+    ):
+        with self._write():
+            if expected_threads is not None:
+                current = [
+                    [row["thread_id"], row["versions"]]
+                    for row in self.list_threads()
+                    if row["case_id"] == case_id
+                ]
+                if not current or current != expected_threads:
+                    raise ValueError("Case changed. Reload and review before deleting.")
+            self.db.execute("DELETE FROM cases WHERE id=?", (case_id,))
+            self._review = None
 
     def dealer(self, case_id: int, name: str) -> int:
         return self._insert(
@@ -161,6 +172,33 @@ class Store:
                     )
             dealer = self.dealer(case, name)
             thread = self.thread(case, dealer, request.quotes[0])
+            self.append(thread, request, expected_version=0, sources=sources)
+            return thread
+
+    def add_alternative(
+        self,
+        origin: int,
+        request: Request,
+        *,
+        dealer: str | None,
+        sources: dict[str, str],
+        expected_policy: int,
+    ) -> int:
+        """Keep the case limits. A missing dealer means reuse the selected dealer."""
+        with self._write():
+            parent = self._active(origin)
+            if (
+                parent["mode"] != "manual"
+                or parent["policy_revision"] != expected_policy
+            ):
+                raise ValueError("Reopen the manual case before adding an alternative")
+            if dealer is not None:
+                return self.import_dealer(
+                    parent["case_id"], dealer, request, sources=sources
+                )
+            thread = self.thread(
+                parent["case_id"], parent["dealer_id"], request.quotes[0]
+            )
             self.append(thread, request, expected_version=0, sources=sources)
             return thread
 

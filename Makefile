@@ -1,5 +1,5 @@
 .PHONY: check
-PACKAGES := finance memory market inference deal strategy workflow tests
+PACKAGES := finance memory market inference deal strategy workflow web tests
 check:
 	uv sync --locked
 	uv run --locked python -m compileall -q $(PACKAGES)

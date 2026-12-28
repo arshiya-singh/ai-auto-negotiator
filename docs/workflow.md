@@ -1,6 +1,6 @@
 # Negotiation workflow · LangGraph design
 
-**Stage 10 implements one approved simulation and its follow-up** in [workflow](../workflow/__init__.py). SQLite is durable; LangGraph checkpoints are in-memory and scoped to one run. The diagrams below describe the wider target design, including features beyond the current CLI.
+**Stage 10 implements one approved simulation and its follow-up** in [workflow](../workflow/__init__.py). SQLite is durable; LangGraph checkpoints are in-memory and scoped to one run. The diagrams below describe the wider target design, including features beyond the current CLI and [browser workspace](ui-ux.md). Both use the same graph.
 
 - `load` reads the thread, checks for pending replies and evaluates confirmed quotes. Numbers-only requests end here. Market screening is conditional: use a saved search or an explicitly labeled example, never silently replace missing evidence. Live retrieval remains in the market CLI.
 - `strategy → review` produces a private explanation and a bounded draft. A LangGraph interrupt waits for the buyer. Editing the greeting produces a fresh interrupt without repeating inference. A gate ID is scoped to the current review. Local save is not simulation authority.

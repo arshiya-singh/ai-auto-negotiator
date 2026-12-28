@@ -18,6 +18,12 @@ The three specialists are independently callable. The strategy CLI reads the lat
 
 The strategy policy selects clarification, a bounded counter, waiting, walking away or final buyer review. Only a counter with multiple eligible tactics needs a model call. Gemma selects a tactic key and tone; Python renders the dealer message from approved clauses. Preview is read-only. An explicit save records the decision and optional draft atomically after rechecking context. The [Stage 10 workflow](workflow.md) uses a separate, explicit simulation event. The market node screens saved searches; live lookup remains a standalone read tool. The local graph does not issue external writes.
 
+## Stage 11: one buyer, one workspace
+
+The [web server](../web/server.py) serializes commands on one worker that owns SQLite. [Workspace](../web/__init__.py) owns the selection, unconfirmed intake and current LangGraph run. The browser submits an event, not a new message body, computed total or approval flag. A rotating view token rejects stale forms and older tabs; a separate graph gate binds the event to the displayed review. Neither replaces the database checks at write time.
+
+A thread switch requested during inference is queued in the browser. It does not render the late result under the new selection. Reload reads durable history and discards the old gate. These protections are for a local single-user app, not authentication.
+
 ## Execution path
 
 See the [workflow diagrams](workflow.md) for conditional routes, buyer pauses and the simulator loop.

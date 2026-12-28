@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#103c34" />
+    <title>Auto Negotiator · Buyer workspace</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+    <script src="/forms.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar wrap">
+        <button class="brand" data-do="home">
+          <img src="/mark.svg" alt="" width="34" height="34" />Auto Negotiator
+        </button>
+        <nav aria-label="Workspace">
+          <button data-do="home" id="home">Workspace</button
+          ><button data-do="library" id="library">Cases</button>
+        </nav>
+        <span class="local" id="local">On this device</span>
+        <button class="primary" data-do="new" id="newQuote">+ New quote</button>
+      </div>
+    </header>
+    <main id="app" class="wrap"><p role="status">Opening your local workspace…</p></main>
+    <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+    <div id="status" role="status" aria-live="polite" hidden></div>
+    <div id="alert" role="alert" hidden></div>
+  </body>
+</html>

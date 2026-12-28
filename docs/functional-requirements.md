@@ -1,6 +1,6 @@
 # Functional requirements — hybrid workspace
 
-Scope: the first [buyer journey](user-journeys.md). These are acceptance criteria, not implemented features.
+Scope: the first [buyer journey](user-journeys.md). These are acceptance criteria for the [Stage 11 workspace](ui-ux.md). See [offline HTTP tests](../tests/test_web.py) and the manual browser checks for coverage.
 
 | ID | Given / when | Expected behavior |
 |---|---|---|
