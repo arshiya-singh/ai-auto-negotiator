@@ -137,6 +137,12 @@
 - Data: synthetic lease and purchase examples, an add-on revision, synthetic inventory and temporary SQLite. Live Gemma selected matching upfront terms after a $600 lease cost increase, and removal of optional add-ons when a $1,000 discount was offset by $1,995 in add-ons. A firm limit breach produced walk_away without a draft. The $500 OTD discrepancy produced a clarification. Confirmed one saved decision and draft with no outgoing message.
 - Validation: 180 offline tests passed, including 28 new strategy cases. The buyer confirmed Stage 9 manual validation passed. These are development checks, not the final end-to-end evaluation. Next: orchestrate the specialists, pause for buyer review and route a simulated reply back to intake.
 
+## Stage 9.5 — Negotiation playbook (accepted)
+
+- Buyer requested analysis of [IdentityCop's car negotiation skill](https://github.com/IdentityCop/car-negotiation-skill/tree/66a30c6b23715244592746df96bc75d5f5b5a4fd) and agreed to a focused adaptation. Used the payment-framing and price-offset concepts as references, not the external prompts or email automation. No skill installation.
+- Private explanations now name observed cost patterns and quantify changes without attributing intent. Only confirmed, comparable totals support a pattern. The buyer distinguishes refusal to remove an entire purchase charge from an overall firm offer. Code requests a selling-price offset for the former and never repeats a removal request. Synthetic inventory cannot support a market claim.
+- Tested synthetic lease and purchase revisions in temporary SQLite. Local Gemma selected match_upfront and remove_addons. The $1,995 add-on offset and $600 fee offset used confirmed amounts without inference; a firm higher-cost purchase without a hard limit produced wait and no draft. `make check` passed 187 offline tests. Buyer confirmed all five manual acceptance checks passed. Next: Stage 10 orchestration and simulated follow-up.
+
 ## References
 
 - Gen Academy Week 3 Project Handout (Dec 2026), pp. 3–4 and 7–10. Submit Google Doc (overview, datasets, prompts, iterations, learnings), demo ≤5 minutes and GitHub link.

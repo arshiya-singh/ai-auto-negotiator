@@ -1,0 +1,24 @@
+{
+  "quotes": [
+    {
+      "kind": "purchase",
+      "vehicle": {"vehicle_id": "SEDAN-1"},
+      "selling_price": 2850000,
+      "taxes": 240000,
+      "fees": 60000,
+      "addons": 0,
+      "unapplied_credits": 0,
+      "quoted_otd": 3150000
+    },
+    {
+      "kind": "purchase",
+      "vehicle": {"vehicle_id": "SEDAN-1"},
+      "selling_price": 2750000,
+      "taxes": 240000,
+      "fees": 60000,
+      "addons": 199500,
+      "unapplied_credits": 0,
+      "quoted_otd": 3249500
+    }
+  ]
+}

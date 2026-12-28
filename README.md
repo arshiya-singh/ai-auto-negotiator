@@ -2,7 +2,7 @@
 
 A negotiation-first web app for US car shoppers. Bring a dealer quote, see what changed, and decide what to ask for next.
 
-**Status:** Stage 9 — three local specialists for deal review, inventory comparisons and negotiation strategy. Python handles calculations and constraints. SQLite stores confirmed quotes, evidence, decisions and drafts. No multi-agent orchestration, web UI or dealer outreach yet.
+**Status:** Stage 9.5 — three local specialists for deal review, inventory comparisons and negotiation strategy. Python handles calculations and constraints. SQLite stores confirmed quotes, evidence, decisions and drafts. No multi-agent orchestration, web UI or dealer outreach yet.
 
 ## Ask the Negotiation Strategy Agent
 
@@ -21,6 +21,20 @@ uv run python -m strategy --db "$DB" 2
 - `--firm` means **you** confirm the dealer refuses further changes. The same over-limit lease now calls for walking away, with no draft. The purchase calls for clarification of a $500 discrepancy. By default both are previews. Use `--rules-only` to skip inference.
 - The argument is a thread ID. Only the latest confirmed quote in an open case is considered. Review pending replies first. A saved inventory search on that version is screened again locally. One store's listings are not independent offers. No new CarEdge search runs here.
 - Python handles missing terms, cost changes and hard limits. For counters Gemma selects an allowed tactic and tone. Python assembles the message from reviewed wording and verified terms, not arbitrary generated prose. Invalid model output falls back to a labeled rules-based draft. No automatic acceptance or disclosure of budget amounts.
+
+### Negotiation playbook: when a charge cannot be removed
+
+The private explanation flags a **payment shift** when lower installments and higher upfront cash do not reduce scheduled lease cost. It flags a **discount offset** when the vehicle price drops, add-ons or fees rise, and itemized OTD does not fall. Changed lease terms or mileage trigger a request for comparable figures, not a verdict about dealer intent.
+
+```bash
+DB="$(mktemp -d)/playbook.sqlite3"
+uv run python -m memory --db "$DB" start Sedan "Dealer B" examples/purchase-revised.json >/dev/null
+uv run python -m strategy --db "$DB" 1
+uv run python -m strategy --db "$DB" 1 --fixed addons
+uv run python -m strategy --db "$DB" 1 --firm
+```
+
+Here a $1,000 discount and $1,995 in new add-ons raise OTD by $995. If the dealer refuses to remove **all** quoted add-ons but can negotiate price, use `--fixed addons` to request a $1,995 reduction instead. Use `--fixed fees` only for the entire confirmed fee amount. These inputs apply to the current request, not future versions. A missing or conflicting amount requires clarification. If the whole offer is final, use `--firm` instead: this example recommends waiting without a draft. A firm hard-limit breach calls for walking away. None of these previews sends a message.
 
 ## Review dealer text with Gemma 4 E4B
 

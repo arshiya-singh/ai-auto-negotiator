@@ -2,7 +2,6 @@
 
 import json
 from dataclasses import dataclass
-from decimal import Decimal
 from typing import Literal
 
 import httpx
@@ -12,6 +11,8 @@ from finance.engine import evaluate
 from finance.models import Lease, Purchase, Request
 from inference.local import ModelError, Provider
 from market.intelligence import compare_inventory
+
+from .playbook import FixedCharge, changed_terms, cost_driver, money, price_offset
 
 
 @dataclass(frozen=True)
@@ -28,16 +29,14 @@ class Plan(BaseModel):
     tone: Literal["collaborative", "direct"]
 
 
-def money(cents: int) -> str:
-    return f"${Decimal(cents) / 100:,.2f}"
-
-
 def market_context(snapshots: list[dict]) -> str:
     """Rescreen the latest attached search, never reuse yesterday's nomination."""
     for item in reversed(snapshots):
         report = item["report"]
         if "zip" not in report.get("query", {}):
             continue
+        if report.get("source") != "CarEdge MCP":
+            break
         review = compare_inventory(report)
         if not review["eligible"]:
             break
@@ -122,6 +121,7 @@ def advise(
     *,
     provider: Provider | None = None,
     firm: bool = False,
+    fixed: FixedCharge | None = None,
     market: str = "Quote only.",
 ) -> Advice:
     """Firm means the buyer reports no further concessions are available."""
@@ -176,7 +176,7 @@ def advise(
     if change.get("unmatched_or_unknown"):
         return Advice(
             "clarify",
-            "Term or mileage changed or was not disclosed; costs are not equivalent.",
+            changed_terms(history) + " Costs are not equivalent.",
             "Could you quote the same term and annual mileage as the previous offer so I can compare costs?",
         )
     if change.get("warning") or change.get("blocked"):
@@ -189,7 +189,10 @@ def advise(
     if over:
         reasons.append("Hard limit exceeded: " + ", ".join(over) + ".")
     delta = change.get("scheduled_change", change.get("itemized_otd_change", 0))
-    if delta > 0:
+    driver = cost_driver(history, change)
+    if driver:
+        reasons.append(driver)
+    if delta > 0 or driver:
         if change.get("monthly_change", 0) < 0:
             reasons.append(f"Monthly payment fell {money(-change['monthly_change'])}.")
         if isinstance(quote, Lease):
@@ -197,26 +200,18 @@ def advise(
                 reasons.append(
                     f"Cash due at signing rose {money(change['upfront_change'])}."
                 )
-            reasons.append(
-                f"Scheduled cost rose {money(delta)} to {money(cost['scheduled'])}."
-            )
+            label, total = "Scheduled cost", cost["scheduled"]
         else:
-            prior = history.quotes[-2]
-            if isinstance(prior, Purchase):
-                for key, label in (
-                    ("selling_price", "Selling price"),
-                    ("fees", "Fees"),
-                    ("addons", "Add-ons"),
-                ):
-                    before, after = getattr(prior, key), getattr(quote, key)
-                    if before is not None and after is not None and before != after:
-                        direction = "rose" if after > before else "fell"
-                        reasons.append(
-                            f"{label} {direction} {money(abs(after - before))}."
-                        )
-            reasons.append(
-                f"Itemized OTD rose {money(delta)} to {money(cost['itemized_otd'])}."
-            )
+            label, total = "Itemized OTD", cost["itemized_otd"]
+        if delta:
+            reasons.append(f"{label} rose {money(delta)} to {money(total)}.")
+        else:
+            reasons.append(f"{label} stayed at {money(total)}.")
+    if fixed is not None and not firm:
+        note, draft = price_offset(quote, fixed)
+        return Advice(
+            "counter", " ".join([*reasons, note]), draft, "rules: price_offset"
+        )
     if firm and reasons:
         return Advice(
             "wait",

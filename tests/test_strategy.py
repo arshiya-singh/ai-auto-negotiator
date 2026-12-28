@@ -134,6 +134,10 @@ def test_matching_targets_review_not_acceptance():
 
 def test_one_rooftop_is_not_independent_offers_and_old_prices_are_not_reused():
     report = sample_inventory()
+    assert market_context([{"evidence_id": 3, "report": report}]).startswith(
+        "Quote only"
+    )
+    report["source"] = "CarEdge MCP"  # Stand in for a normalized search.
     report["listings"][1]["rooftop_slug"] = report["listings"][0]["rooftop_slug"]
     snapshots = [{"evidence_id": 4, "report": report}]
     context = market_context(snapshots)

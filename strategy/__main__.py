@@ -8,13 +8,20 @@ from inference.local import LocalGemma
 from memory import Store
 
 from . import advise, market_context
+from .playbook import CHARGES
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", required=True, type=Path)
     parser.add_argument("thread", type=int)
-    parser.add_argument(
+    stance = parser.add_mutually_exclusive_group()
+    stance.add_argument(
+        "--fixed",
+        choices=CHARGES,
+        help="Buyer confirms the quoted purchase charge cannot be removed, but price is negotiable",
+    )
+    stance.add_argument(
         "--firm",
         action="store_true",
         help="Buyer confirms the dealer will not negotiate further",
@@ -40,6 +47,7 @@ def main():
                 history,
                 provider=None if args.rules_only else LocalGemma(),
                 firm=args.firm,
+                fixed=args.fixed,
                 market=market,
             )
             if store.advice_context(args.thread) != context:
