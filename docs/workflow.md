@@ -1,6 +1,12 @@
 # Negotiation workflow · LangGraph design
 
-**One run handles one buyer request or dealer reply.** A negotiation can last weeks without a graph running in the background. SQLite holds the case history; a checkpoint records where a paused run should resume. This is a design, not an implemented graph.
+**Stage 10 implements one approved simulation and its follow-up** in [workflow](../workflow/__init__.py). SQLite is durable; LangGraph checkpoints are in-memory and scoped to one run. The diagrams below describe the wider target design, including features beyond the current CLI.
+
+- `load` reads the thread, checks for pending replies and evaluates confirmed quotes. Numbers-only requests end here. Market screening is conditional: use a saved search or an explicitly labeled example, never silently replace missing evidence. Live retrieval remains in the market CLI.
+- `strategy → review` produces a private explanation and a bounded draft. A LangGraph interrupt waits for the buyer. Editing the greeting produces a fresh interrupt without repeating inference. A gate ID is scoped to the current review. Local save is not simulation authority.
+- `apply` rechecks the reviewed context and uses one SQLite transaction for decision, draft, consumed approval and both simulated messages. The simulator is a fixed script, not an external service. Only the exact displayed draft may be recorded as the outbound message.
+- A new offer goes through `extract → confirm → append`. Extraction runs separately from the interrupt so edits do not rerun the model. The pending message resolves and v3 is appended together only on confirmation. A known scripted refusal requires acknowledgment, not a new quote. The graph re-evaluates and stops or displays the next draft with no further simulation.
+- On restart, `run THREAD` rebuilds from persisted state. Saved drafts remain in history; a new run may generate different wording and requires fresh review. No unconfirmed field edits, approval tokens or remote checkpoints survive. LangSmith tracing is disabled for graph execution.
 
 ## 1. From quote to next move
 

@@ -143,6 +143,13 @@
 - Private explanations now name observed cost patterns and quantify changes without attributing intent. Only confirmed, comparable totals support a pattern. The buyer distinguishes refusal to remove an entire purchase charge from an overall firm offer. Code requests a selling-price offset for the former and never repeats a removal request. Synthetic inventory cannot support a market claim.
 - Tested synthetic lease and purchase revisions in temporary SQLite. Local Gemma selected match_upfront and remove_addons. The $1,995 add-on offset and $600 fee offset used confirmed amounts without inference; a firm higher-cost purchase without a hard limit produced wait and no draft. `make check` passed 187 offline tests. Buyer confirmed all five manual acceptance checks passed. Next: Stage 10 orchestration and simulated follow-up.
 
+## Stage 10 — LangGraph negotiation loop (accepted)
+
+- Buyer confirmed Stage 9.5 validation. Continued the request to prioritize an end-to-end workflow: conditional market screening, bounded strategy, an interrupt for draft review, a single-use simulated exchange, deal extraction, a separate confirmation interrupt and a new financial comparison. Local LangGraph 1.3.6 checkpoints stay in memory with tracing disabled. SQLite holds durable facts, not permission to resume a write.
+- Initial resume failed because a tuple of evidence IDs came back as a list. Normalized the checkpoint representation before comparison rather than bypassing the stale-context guard. Isolated extraction from interrupts to avoid repeat inference on buyer edits.
+- Synthetic demos plus live local Gemma: matching upfront terms lowered scheduled cost by $1,680 to $22,320; purchase OTD fell $1,995 to $30,500. Stopped and resumed a pending purchase in a separate process. A firm refusal triggered walk-away; fixed add-ons triggered a price-offset request. Four one-time approvals, no duplicate exchanges or synthetic evidence attached. The inventory demo was labeled and separate from real price evidence.
+- `make check` passed 209 offline tests, including 22 graph checks. Buyer confirmed Stage 10 manual acceptance passed. These development scenarios are not a held-out success rate. Next: use the same graph and review events for the buyer workspace.
+
 ## References
 
 - Gen Academy Week 3 Project Handout (Dec 2026), pp. 3–4 and 7–10. Submit Google Doc (overview, datasets, prompts, iterations, learnings), demo ≤5 minutes and GitHub link.

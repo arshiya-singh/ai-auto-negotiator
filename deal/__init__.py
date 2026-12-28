@@ -63,6 +63,13 @@ class Proposal:
     sources: dict[str, str] = field(default_factory=dict)
     warnings: dict[str, str] = field(default_factory=dict)
 
+    def edit(self, action: str):
+        name, _, raw = action.partition("=")
+        value = json.loads(raw)
+        if value is not None and type(value) is not (bool if name == FIRST else int):
+            raise ValueError("Invalid field type")
+        self.correct(name, value)
+
     def correct(self, name: str, value: int | bool | None):
         if name not in FIELDS[self.kind]:
             raise ValueError("Unknown field")

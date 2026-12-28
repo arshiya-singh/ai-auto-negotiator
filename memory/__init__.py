@@ -42,6 +42,7 @@ class Store:
             self.db.close()
             raise ValueError("Unsupported database version")
         self._review: Review | None = None
+        self.selection = object()
 
     def __enter__(self):
         return self
@@ -139,12 +140,15 @@ class Store:
         request: Request,
         *,
         sources: dict[str, str] | None = None,
+        simulation: bool = False,
     ) -> int:
         """A label creates a case; an ID adds a distinct dealer to an existing case."""
         with self._write():
             if isinstance(case, str):
-                case = self.create_case(case, request.limits)
+                case = self.create_case(case, request.limits, simulation=simulation)
             else:
+                if simulation:
+                    raise ValueError("Create a separate simulation case")
                 stored = self._one(
                     "SELECT limits FROM cases WHERE id=? AND status='open'", case
                 )
@@ -205,6 +209,7 @@ class Store:
         *,
         expected_version: int,
         expected_policy: int | None = None,
+        require_latest_reply: bool = False,
         source_message: int | None = None,
         sources: dict[str, str] | None = None,
     ):
@@ -223,6 +228,12 @@ class Store:
                 raise ValueError("Quote history changed; reload before appending")
             if sources is not None and len(request.quotes) != 1:
                 raise ValueError("Field sources belong to one quote")
+            if require_latest_reply:
+                if source_message is None or expected_policy is None:
+                    raise ValueError("Missing reply context")
+                self.check_pending(
+                    thread_id, expected_version, expected_policy, source_message
+                )
             if source_message is not None:
                 if len(request.quotes) != 1:
                     raise ValueError("Confirm one quote per message")
@@ -286,6 +297,39 @@ class Store:
             thread_id,
             message_id,
         )
+
+    def scripted_response(self, thread_id: int, version: int) -> str | None:
+        """Only the most recent simulated reply to a draft on this exact quote."""
+        row = self.db.execute(
+            """SELECT m.body FROM messages m JOIN approvals a ON a.reply_id=m.id
+               JOIN drafts r ON r.id=a.draft_id JOIN decisions d ON d.id=r.decision_id
+               JOIN quotes q ON q.id=d.quote_id
+               WHERE q.thread_id=? AND q.version=? AND m.thread_id=q.thread_id
+               AND m.id=(SELECT MAX(id) FROM messages WHERE thread_id=q.thread_id)""",
+            (thread_id, version),
+        ).fetchone()
+        return row[0] if row else None
+
+    def check_pending(self, thread_id: int, version: int, policy: int, message: int):
+        thread = self._active(thread_id)
+        snapshot = self._one(
+            """SELECT (SELECT COUNT(*) FROM quotes WHERE thread_id=?),
+                      MAX(id), SUM(pending) FROM messages WHERE thread_id=?""",
+            thread_id,
+            thread_id,
+        )
+        if (
+            tuple(snapshot) != (version, message, 1)
+            or thread["policy_revision"] != policy
+        ):
+            raise ValueError("Reply context changed; review again")
+
+    def acknowledge_reply(
+        self, thread_id: int, version: int, policy: int, message: int
+    ):
+        with self._write():
+            self.check_pending(thread_id, version, policy, message)
+            self.resolve_message(thread_id, message)
 
     def quote_id(self, thread_id: int, version: int) -> int:
         return self._one(
@@ -467,6 +511,7 @@ class Store:
         return Review(thread_id, draft_id, row[0], row[1])
 
     def select_thread(self, thread_id: int):
+        self.selection = object()
         self._review = None
         return self.timeline(thread_id)
 
@@ -475,7 +520,23 @@ class Store:
         self._review = self._current(thread_id, draft_id)
         return self._review
 
-    def approve_simulation(self, review: Review, scripted_reply: str):
+    def simulate_advice(
+        self,
+        context: AdviceContext,
+        action: str,
+        explanation: str,
+        body: str,
+        scripted_reply: str,
+    ) -> int:
+        """Explicit approval of the displayed proposal. Save and consume it together."""
+        with self._write():
+            _, draft = self.record_advice(context, action, explanation, body)
+            if draft is None or action not in ("clarify", "counter"):
+                raise ValueError("No actionable draft")
+            review = self.review(context.thread_id, draft)
+            return self.approve_simulation(review, scripted_reply)
+
+    def approve_simulation(self, review: Review, scripted_reply: str) -> int:
         """Explicit approval only. No network I/O or reusable authorization."""
         if self._review is not review:
             raise ValueError("Review this draft in the current session first")
@@ -501,3 +562,4 @@ class Store:
                 outgoing,
                 reply,
             )
+            return reply

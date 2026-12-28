@@ -99,14 +99,8 @@ def review(
                 return request
             print("Resolve validation errors first.")
             continue
-        name, _, raw = action.partition("=")
         try:
-            value = json.loads(raw)
-            if value is not None and type(value) is not (
-                bool if name == FIRST else int
-            ):
-                raise ValueError
-            proposal.correct(name, value)
+            proposal.edit(action)
         except ValueError:
             print("Invalid edit. Example: months=36 or first_payment_included=null")
 

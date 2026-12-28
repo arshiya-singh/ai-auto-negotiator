@@ -2,7 +2,38 @@
 
 A negotiation-first web app for US car shoppers. Bring a dealer quote, see what changed, and decide what to ask for next.
 
-**Status:** Stage 9.5 — three local specialists for deal review, inventory comparisons and negotiation strategy. Python handles calculations and constraints. SQLite stores confirmed quotes, evidence, decisions and drafts. No multi-agent orchestration, web UI or dealer outreach yet.
+**Status:** Stage 10 — a local LangGraph workflow coordinates deal review, inventory comparison and negotiation strategy. Python handles calculations and constraints. SQLite stores confirmed terms, evidence, decisions, drafts and simulated replies. CLI only; no real dealer contact.
+
+## Run a complete simulated negotiation
+
+Load `google/gemma-4-e4b` in LM Studio on localhost:1234. In one shell, from the repository root:
+
+```bash
+uv sync --locked
+DB="$(mktemp -d)/round.sqlite3"
+uv run python -m workflow --db "$DB" demo lease --sample-market
+```
+
+Every `demo` creates a **new synthetic case** with two confirmed versions. The first lease costs $23,400; the second costs $24,000 despite a $40 lower monthly payment. The optional inventory example demonstrates screening, not evidence for the synthetic vehicle. It never contacts CarEdge or attaches example prices.
+
+1. Review the counter. Type `edit` to toggle the greeting and review again. Type `simulate` only to approve the exact displayed draft for one local scripted exchange. Alternatively, `save` stores a local draft without simulation and `stop` exits.
+2. Check the pending reply against the source excerpts. Correct fields with `field=value` in cents, whole units, true/false or null. Type `confirm` only after checking the terms. The lease should show $620 monthly and $620 due, $22,320 scheduled cost, **$1,680 less** than v2. The recommendation is buyer review, not acceptance.
+3. Verify the stored comparison with `uv run python -m workflow --db "$DB" run 1 --numbers-only`. This skips all inference. Substitute the actual thread ID if needed.
+
+### Restart and refusal checks
+
+```bash
+uv run python -m workflow --db "$DB" demo purchase
+# Type simulate, then stop at the proposed terms. Use the printed thread ID below.
+uv run python -m workflow --db "$DB" run 2
+# Review the pending reply, then confirm. Expect $30,500 OTD, down $1,995.
+uv run python -m workflow --db "$DB" demo lease --reply firm
+uv run python -m workflow --db "$DB" demo purchase --reply fixed-addons
+```
+
+For the last two cases type `simulate`, then `acknowledge`. Expect a walk-away recommendation on the firm over-limit lease and a $1,995 selling-price offset request on the purchase. Neither refusal creates v3. Use `save` or `stop` for the offset draft. Each simulation case has one scripted response.
+
+`run THREAD` starts a **fresh review** of persisted state, never a replay of approval. A pending reply is re-extracted; unconfirmed edits do not survive exit. An existing manual case cannot simulate. The graph uses saved search evidence on the selected version only; use the market CLI for live retrieval. Use `--manual` before the subcommand to skip inference. Without a model the draft falls back to rules and reply terms need manual entry. See [workflow boundaries](docs/workflow.md).
 
 ## Ask the Negotiation Strategy Agent
 
@@ -128,7 +159,7 @@ uv run python -m memory show 2
 - `add` takes a **case ID** and creates a distinct dealer. `show` takes a **thread ID**. It recalculates reports under the current case limits. Amounts are cents.
 - For a revised quote use `uv run python -m memory append 1 private/revision.json --after 2`. This expects thread 1 to have exactly two confirmed versions. Supply only **new** quotes for the same vehicle and transaction, not the full history. Omit limits to inherit them.
 - Local file: `private/negotiations.sqlite3` (ignored by Git, **not encrypted**). Use synthetic or redacted input. Add `--db private/sandbox.sqlite3` before the subcommand for a separate workspace. No automatic dealer contact.
-- The CLI handles confirmed quotes. Draft review and single-use simulated approvals are Python APIs tested in [test_memory.py](tests/test_memory.py), not a live negotiation service.
+- The CLI handles confirmed quotes. The workflow CLI uses the single-use approval APIs tested in [test_memory.py](tests/test_memory.py); it is not a live negotiation service.
 
 ## Input contract
 
