@@ -159,6 +159,13 @@
 - Validation: `make check` passed 228 offline tests, including 19 new HTTP cases. Ran JavaScript syntax checks and temporary Playwright scripts in Chrome with local Gemma, synthetic offers and isolated SQLite. Verified desktop and phone-width flows, quote correction, pending reply recovery, both refusals and manual alternatives. Simulated results: $22,320 lease and $30,500 purchase. Development checks only, not held-out evaluation or real savings.
 - Buyer confirmed all Stage 11 manual acceptance checks, including case deletion. Next: Stage 12 held-out evaluation and submission.
 
+## Stage 12 — Evaluation and project documentation
+
+- Prepared the project report and distinguished coding prompts from the instructions the app uses at runtime.
+- Fixed the application at `a1786c6`. Ten new synthetic quote pairs, 20 text offers and 33 local Gemma calls through the workspace. Eight pairs needed no correction; L4 and L5 needed three explicit first-payment flags restored in total. With those scripted corrections, both rounds passed in all ten cases. Median automated pair time was 6.05 s. See [results and limits](docs/evaluation.md). No timed human completion claim.
+- Verified the browser walkthrough on a fresh database with synthetic quotes: paste and clarification, lease comparison, separate approval and confirmation, read-only mileage questions, history and the purchase refusal. The buyer approved the final 4:50 demo and Stage 12. The recording and report are separate submission materials.
+- Keep these misses as regression cases. Recheck exclusion wording and refundable deposits on fresh language before changing the prompt. Do not tune on the recorded holdout and report a rerun as independent evidence.
+
 ## References
 
 - Gen Academy Week 3 Project Handout (Dec 2026), pp. 3–4 and 7–10. Submit Google Doc (overview, datasets, prompts, iterations, learnings), demo ≤5 minutes and GitHub link.

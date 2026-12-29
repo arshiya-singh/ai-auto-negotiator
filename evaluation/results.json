@@ -1,0 +1,662 @@
+{
+  "started_utc": "2026-12-28T22:25:13.858404+00:00",
+  "app_commit": "a1786c6cb31c205a67a60526e45586002630a1d3",
+  "model": "google/gemma-4-e4b",
+  "cases": [
+    {
+      "id": "L1",
+      "rounds": [
+        {
+          "proposed": {
+            "months": 24,
+            "annual_miles": 12000,
+            "monthly_with_tax": 48850,
+            "due_at_signing": 48850,
+            "first_payment_included": true,
+            "refundable_in_due": 0,
+            "other_required_costs": 0
+          },
+          "sources": {
+            "months": "24 months",
+            "annual_miles": "12,000 miles per year",
+            "monthly_with_tax": "$488.50 per month including tax",
+            "due_at_signing": "$488.50 due at signing",
+            "first_payment_included": "including the first payment",
+            "refundable_in_due": "Refundable deposit: $0",
+            "other_required_costs": "Other required costs: $0"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 1172400,
+          "delta": null,
+          "action": "counter",
+          "explanation": "Hard limit exceeded: max_monthly.",
+          "draft": "Thanks for the quote. What selling price reduction can you offer for 24 months and 12,000 miles per year without increasing cash due at signing?",
+          "selection": "local model: reduce_price",
+          "failures": []
+        },
+        {
+          "proposed": {
+            "months": 24,
+            "annual_miles": 12000,
+            "monthly_with_tax": 45900,
+            "due_at_signing": 141900,
+            "first_payment_included": true,
+            "refundable_in_due": 0,
+            "other_required_costs": 0
+          },
+          "sources": {
+            "months": "24 months",
+            "annual_miles": "12,000 miles per year",
+            "monthly_with_tax": "$459 monthly with tax",
+            "due_at_signing": "Cash due at signing: $1,419",
+            "first_payment_included": "including the first payment",
+            "refundable_in_due": "Refundable deposit: $0",
+            "other_required_costs": "Other required costs: $0"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 1197600,
+          "delta": 25200,
+          "action": "counter",
+          "explanation": "Payment shift: lower installments, more cash upfront and no overall savings. Monthly payment fell $29.50. Cash due at signing rose $930.50. Scheduled cost rose $252.00 to $11,976.00.",
+          "draft": "What lower total cost can you offer for 24 months and 12,000 miles per year with only the first payment due at signing? Please itemize the amount due.",
+          "selection": "local model: match_upfront",
+          "failures": []
+        }
+      ],
+      "model_calls": 4,
+      "seconds": 9.538,
+      "after_review": true,
+      "unassisted": true
+    },
+    {
+      "id": "L2",
+      "rounds": [
+        {
+          "proposed": {
+            "months": 36,
+            "annual_miles": 15000,
+            "monthly_with_tax": 53600,
+            "due_at_signing": 53600,
+            "first_payment_included": true,
+            "refundable_in_due": 0,
+            "other_required_costs": 0
+          },
+          "sources": {
+            "months": "36 months",
+            "annual_miles": "15,000 miles per year",
+            "monthly_with_tax": "$536 per month including tax",
+            "due_at_signing": "$536 due at signing",
+            "first_payment_included": "including the first payment",
+            "refundable_in_due": "Refundable security deposit: $0",
+            "other_required_costs": "Other mandatory charges: $0"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 1929600,
+          "delta": null,
+          "action": "counter",
+          "explanation": "Hard limit exceeded: max_monthly.",
+          "draft": "Thanks for the quote. What selling price reduction can you offer for 36 months and 15,000 miles per year without increasing cash due at signing?",
+          "selection": "local model: reduce_price",
+          "failures": []
+        },
+        {
+          "proposed": {
+            "months": 36,
+            "annual_miles": 15000,
+            "monthly_with_tax": 50500,
+            "due_at_signing": 80500,
+            "refundable_in_due": 0,
+            "other_required_costs": 0
+          },
+          "sources": {
+            "months": "36 months",
+            "annual_miles": "15,000 miles a year",
+            "monthly_with_tax": "$505 per month including taxes",
+            "due_at_signing": "Total due at signing: $805",
+            "refundable_in_due": "Refundable security deposit: $0",
+            "other_required_costs": "Other mandatory charges: $0"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": null,
+          "delta": null,
+          "action": "clarify",
+          "explanation": "Missing: whether the first payment is included at signing.",
+          "draft": "Could you confirm whether the first payment is included at signing in writing?",
+          "selection": "rules",
+          "failures": []
+        }
+      ],
+      "model_calls": 3,
+      "seconds": 6.237,
+      "after_review": true,
+      "unassisted": true
+    },
+    {
+      "id": "L3",
+      "rounds": [
+        {
+          "proposed": {
+            "months": 39,
+            "annual_miles": 15000,
+            "monthly_with_tax": 57500,
+            "due_at_signing": 57500,
+            "first_payment_included": true,
+            "refundable_in_due": 0,
+            "other_required_costs": 0
+          },
+          "sources": {
+            "months": "39 months",
+            "annual_miles": "15,000 miles per year",
+            "monthly_with_tax": "$575 monthly with tax",
+            "due_at_signing": "$575 due at signing",
+            "first_payment_included": "includes the first payment",
+            "refundable_in_due": "Refundable deposit: $0",
+            "other_required_costs": "Other required fees: $0"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 2242500,
+          "delta": null,
+          "action": "counter",
+          "explanation": "Hard limit exceeded: max_monthly.",
+          "draft": "Thanks for the quote. What selling price reduction can you offer for 39 months and 15,000 miles per year without increasing cash due at signing?",
+          "selection": "local model: reduce_price",
+          "failures": []
+        },
+        {
+          "proposed": {
+            "months": 39,
+            "annual_miles": 10000,
+            "monthly_with_tax": 53900,
+            "due_at_signing": 53900,
+            "first_payment_included": true,
+            "refundable_in_due": 0,
+            "other_required_costs": 0
+          },
+          "sources": {
+            "months": "39 months",
+            "annual_miles": "10,000 miles per year",
+            "monthly_with_tax": "$539 monthly with tax",
+            "due_at_signing": "$539 due at signing",
+            "first_payment_included": "includes the first payment",
+            "refundable_in_due": "Refundable deposit: $0",
+            "other_required_costs": "Other required fees: $0"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 2102100,
+          "delta": null,
+          "action": "clarify",
+          "explanation": "Annual mileage changed from 15,000 to 10,000 miles. Costs are not equivalent.",
+          "draft": "Could you quote the same term and annual mileage as the previous offer so I can compare costs?",
+          "selection": "rules",
+          "failures": []
+        }
+      ],
+      "model_calls": 3,
+      "seconds": 6.012,
+      "after_review": true,
+      "unassisted": true
+    },
+    {
+      "id": "L4",
+      "rounds": [
+        {
+          "proposed": {
+            "months": 24,
+            "annual_miles": 10000,
+            "monthly_with_tax": 41225,
+            "due_at_signing": 0,
+            "refundable_in_due": 0,
+            "other_required_costs": 8000
+          },
+          "sources": {
+            "months": "24 months",
+            "annual_miles": "10,000 miles per year",
+            "monthly_with_tax": "$412.25 per month including tax",
+            "due_at_signing": "$0 due at signing",
+            "refundable_in_due": "Refundable deposit: $0",
+            "other_required_costs": "Other required costs: $80"
+          },
+          "corrections": [
+            "first_payment_included"
+          ],
+          "bad_sources": [],
+          "total": 997400,
+          "delta": null,
+          "action": "counter",
+          "explanation": "Hard limit exceeded: max_monthly.",
+          "draft": "Thanks for the quote. What selling price reduction can you offer for 24 months and 10,000 miles per year without increasing cash due at signing?",
+          "selection": "local model: reduce_price",
+          "failures": []
+        },
+        {
+          "proposed": {
+            "months": 24,
+            "annual_miles": 10000,
+            "monthly_with_tax": 39725,
+            "due_at_signing": 0,
+            "refundable_in_due": 0,
+            "other_required_costs": 8000
+          },
+          "sources": {
+            "months": "24 months",
+            "annual_miles": "10,000 miles per year",
+            "monthly_with_tax": "$397.25 per month including tax",
+            "due_at_signing": "$0 due at signing",
+            "refundable_in_due": "Refundable deposit: $0",
+            "other_required_costs": "Other required costs: $80"
+          },
+          "corrections": [
+            "first_payment_included"
+          ],
+          "bad_sources": [],
+          "total": 961400,
+          "delta": -36000,
+          "action": "review",
+          "explanation": "No configured limit breach or supported cost increase. Review the written terms yourself; this is not acceptance.",
+          "draft": null,
+          "selection": "rules",
+          "failures": []
+        }
+      ],
+      "model_calls": 3,
+      "seconds": 5.589,
+      "after_review": true,
+      "unassisted": false
+    },
+    {
+      "id": "L5",
+      "rounds": [
+        {
+          "proposed": {
+            "months": 36,
+            "annual_miles": 12000,
+            "monthly_with_tax": 66000,
+            "due_at_signing": 96000,
+            "refundable_in_due": 30000,
+            "other_required_costs": 15000
+          },
+          "sources": {
+            "months": "36 months",
+            "annual_miles": "12,000 miles per year",
+            "monthly_with_tax": "$660 per month with tax",
+            "due_at_signing": "$960 due at signing",
+            "refundable_in_due": "Refundable deposit: $300",
+            "other_required_costs": "Other required costs: $150"
+          },
+          "corrections": [
+            "first_payment_included"
+          ],
+          "bad_sources": [],
+          "total": 2391000,
+          "delta": null,
+          "action": "counter",
+          "explanation": "Hard limit exceeded: max_monthly.",
+          "draft": "Thanks for the quote. What selling price reduction can you offer for 36 months and 12,000 miles per year without increasing cash due at signing?",
+          "selection": "local model: reduce_price",
+          "failures": []
+        },
+        {
+          "proposed": {
+            "months": 36,
+            "annual_miles": 12000,
+            "monthly_with_tax": 63500,
+            "due_at_signing": 113500,
+            "first_payment_included": true,
+            "refundable_in_due": 30000,
+            "other_required_costs": 15000
+          },
+          "sources": {
+            "months": "36 months",
+            "annual_miles": "12,000 miles per year",
+            "monthly_with_tax": "$635 per month with tax",
+            "due_at_signing": "$1,135 due at signing",
+            "first_payment_included": "including the first payment",
+            "refundable_in_due": "Refundable deposit: $300",
+            "other_required_costs": "Other required costs: $150"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 2321000,
+          "delta": -70000,
+          "action": "clarify",
+          "explanation": "$200.00 due at signing remains unexplained.",
+          "draft": "Could you itemize the remaining $200.00 due at signing?",
+          "selection": "rules",
+          "failures": []
+        }
+      ],
+      "model_calls": 3,
+      "seconds": 6.088,
+      "after_review": true,
+      "unassisted": false
+    },
+    {
+      "id": "L6",
+      "rounds": [
+        {
+          "proposed": {
+            "months": 30,
+            "annual_miles": 10000,
+            "monthly_with_tax": 72900,
+            "due_at_signing": 72900,
+            "first_payment_included": true,
+            "refundable_in_due": 0,
+            "other_required_costs": 0
+          },
+          "sources": {
+            "months": "30 months",
+            "annual_miles": "10,000 miles per year",
+            "monthly_with_tax": "$729/month including tax",
+            "due_at_signing": "Cash due at signing is $729",
+            "first_payment_included": "including the first payment",
+            "refundable_in_due": "Refundable deposit: $0",
+            "other_required_costs": "Other required charges: $0"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 2187000,
+          "delta": null,
+          "action": "counter",
+          "explanation": "Hard limit exceeded: max_monthly.",
+          "draft": "Thanks for the quote. What selling price reduction can you offer for 30 months and 10,000 miles per year without increasing cash due at signing?",
+          "selection": "local model: reduce_price",
+          "failures": []
+        },
+        {
+          "proposed": {
+            "months": 36,
+            "annual_miles": 10000,
+            "monthly_with_tax": 67500,
+            "due_at_signing": 67500,
+            "first_payment_included": true,
+            "refundable_in_due": 0,
+            "other_required_costs": 0
+          },
+          "sources": {
+            "months": "36 months",
+            "annual_miles": "10,000 miles per year",
+            "monthly_with_tax": "$675/month including tax",
+            "due_at_signing": "Cash due at signing is $675",
+            "first_payment_included": "including the first payment",
+            "refundable_in_due": "Refundable deposit: $0",
+            "other_required_costs": "Other required charges: $0"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 2430000,
+          "delta": null,
+          "action": "clarify",
+          "explanation": "Term changed from 30 to 36 months. Costs are not equivalent.",
+          "draft": "Could you quote the same term and annual mileage as the previous offer so I can compare costs?",
+          "selection": "rules",
+          "failures": []
+        }
+      ],
+      "model_calls": 3,
+      "seconds": 5.85,
+      "after_review": true,
+      "unassisted": true
+    },
+    {
+      "id": "P1",
+      "rounds": [
+        {
+          "proposed": {
+            "selling_price": 3475000,
+            "taxes": 210000,
+            "fees": 39500,
+            "addons": 0,
+            "unapplied_credits": 0,
+            "quoted_otd": 3724500
+          },
+          "sources": {
+            "selling_price": "Selling price: $34,750",
+            "taxes": "Taxes: $2,100",
+            "fees": "Fees: $395",
+            "addons": "Add-ons: $0",
+            "unapplied_credits": "Unapplied credits: $0",
+            "quoted_otd": "Out-the-door total: $37,245"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 3724500,
+          "delta": null,
+          "action": "counter",
+          "explanation": "Hard limit exceeded: max_otd.",
+          "draft": "Thanks for the quote. Which fees can you reduce or waive to lower the out-the-door total?",
+          "selection": "local model: reduce_fees",
+          "failures": []
+        },
+        {
+          "proposed": {
+            "selling_price": 3390000,
+            "taxes": 210000,
+            "fees": 39500,
+            "addons": 135000,
+            "unapplied_credits": 0,
+            "quoted_otd": 3774500
+          },
+          "sources": {
+            "selling_price": "selling price: $33,900",
+            "taxes": "Sales tax: $2,100",
+            "fees": "Mandatory fees: $395",
+            "addons": "Add-ons: $1,350",
+            "unapplied_credits": "Unapplied credits: $0",
+            "quoted_otd": "OTD total: $37,745"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 3774500,
+          "delta": 50000,
+          "action": "counter",
+          "explanation": "Hard limit exceeded: max_otd. Discount offset: selling price fell $850.00; add-ons rose $1,350.00. Itemized OTD rose $500.00 to $37,745.00.",
+          "draft": "Thanks for the quote. Could you remove optional add-ons and send a lower itemized out-the-door quote?",
+          "selection": "local model: remove_addons",
+          "failures": []
+        }
+      ],
+      "model_calls": 4,
+      "seconds": 6.226,
+      "after_review": true,
+      "unassisted": true
+    },
+    {
+      "id": "P2",
+      "rounds": [
+        {
+          "proposed": {
+            "selling_price": 2510000,
+            "taxes": 149000,
+            "fees": 21000,
+            "addons": 0,
+            "unapplied_credits": 0,
+            "quoted_otd": 2680000
+          },
+          "sources": {
+            "selling_price": "Selling price $25,100",
+            "taxes": "Taxes $1,490",
+            "fees": "Fees $210",
+            "addons": "Add-ons $0",
+            "unapplied_credits": "Unapplied credits $0",
+            "quoted_otd": "OTD $26,800"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 2680000,
+          "delta": null,
+          "action": "counter",
+          "explanation": "Hard limit exceeded: max_otd.",
+          "draft": "Thanks for the quote. Which fees can you reduce or waive to lower the out-the-door total?",
+          "selection": "local model: reduce_fees",
+          "failures": []
+        },
+        {
+          "proposed": {
+            "selling_price": 2460000,
+            "taxes": 149000,
+            "fees": 21000,
+            "addons": 0,
+            "unapplied_credits": 0,
+            "quoted_otd": 2667500
+          },
+          "sources": {
+            "selling_price": "Selling price $24,600",
+            "taxes": "Taxes $1,490",
+            "fees": "Fees $210",
+            "addons": "Add-ons $0",
+            "unapplied_credits": "Unapplied credits $0",
+            "quoted_otd": "OTD $26,675"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 2630000,
+          "delta": null,
+          "action": "clarify",
+          "explanation": "Quoted OTD is $375.00 above the itemized $26,300.00.",
+          "draft": "Could you reconcile the $375.00 difference between the itemized charges and the out-the-door quote?",
+          "selection": "rules",
+          "failures": []
+        }
+      ],
+      "model_calls": 3,
+      "seconds": 5.051,
+      "after_review": true,
+      "unassisted": true
+    },
+    {
+      "id": "P3",
+      "rounds": [
+        {
+          "proposed": {
+            "selling_price": 4230000,
+            "taxes": 285000,
+            "fees": 48000,
+            "addons": 22500,
+            "unapplied_credits": 50000,
+            "quoted_otd": 4535500
+          },
+          "sources": {
+            "selling_price": "Selling price: $42,300",
+            "taxes": "Taxes: $2,850",
+            "fees": "Fees: $480",
+            "addons": "Add-ons: $225",
+            "unapplied_credits": "Unapplied credits: $500",
+            "quoted_otd": "Out-the-door price: $45,355"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 4535500,
+          "delta": null,
+          "action": "counter",
+          "explanation": "Hard limit exceeded: max_otd.",
+          "draft": "Thanks for the quote. Could you remove optional add-ons and send a lower itemized out-the-door quote?",
+          "selection": "local model: remove_addons",
+          "failures": []
+        },
+        {
+          "proposed": {
+            "selling_price": 4160000,
+            "taxes": 285000,
+            "fees": 48000,
+            "addons": 0,
+            "unapplied_credits": 65000,
+            "quoted_otd": 4428000
+          },
+          "sources": {
+            "selling_price": "Selling price: $41,600",
+            "taxes": "Taxes: $2,850",
+            "fees": "Fees: $480",
+            "addons": "Add-ons: $0",
+            "unapplied_credits": "Unapplied credits: $650",
+            "quoted_otd": "Out-the-door price: $44,280"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 4428000,
+          "delta": -107500,
+          "action": "review",
+          "explanation": "No configured limit breach or supported cost increase. Review the written terms yourself; this is not acceptance.",
+          "draft": null,
+          "selection": "rules",
+          "failures": []
+        }
+      ],
+      "model_calls": 3,
+      "seconds": 4.879,
+      "after_review": true,
+      "unassisted": true
+    },
+    {
+      "id": "P4",
+      "rounds": [
+        {
+          "proposed": {
+            "selling_price": 2950000,
+            "taxes": 182000,
+            "fees": 42000,
+            "addons": 0,
+            "unapplied_credits": 0,
+            "quoted_otd": 3174000
+          },
+          "sources": {
+            "selling_price": "Selling price: $29,500",
+            "taxes": "Taxes: $1,820",
+            "fees": "Fees: $420",
+            "addons": "Add-ons: $0",
+            "unapplied_credits": "Unapplied credits: $0",
+            "quoted_otd": "Out-the-door total: $31,740"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 3174000,
+          "delta": null,
+          "action": "counter",
+          "explanation": "Hard limit exceeded: max_otd.",
+          "draft": "Thanks for the quote. Which fees can you reduce or waive to lower the out-the-door total?",
+          "selection": "local model: reduce_fees",
+          "failures": []
+        },
+        {
+          "proposed": {
+            "selling_price": 2940000,
+            "taxes": 182000,
+            "fees": 42000,
+            "addons": 0,
+            "unapplied_credits": 0,
+            "quoted_otd": 3164000
+          },
+          "sources": {
+            "selling_price": "Selling price: $29,400",
+            "taxes": "Taxes: $1,820",
+            "fees": "Fees: $420",
+            "addons": "Add-ons: $0",
+            "unapplied_credits": "Unapplied credits: $0",
+            "quoted_otd": "Out-the-door total: $31,640"
+          },
+          "corrections": [],
+          "bad_sources": [],
+          "total": 3164000,
+          "delta": -10000,
+          "action": "counter",
+          "explanation": "Hard limit exceeded: max_otd.",
+          "draft": "Thanks for the quote. Which fees can you reduce or waive to lower the out-the-door total?",
+          "selection": "local model: reduce_fees",
+          "failures": []
+        }
+      ],
+      "model_calls": 4,
+      "seconds": 6.189,
+      "after_review": true,
+      "unassisted": true
+    }
+  ],
+  "median_seconds": 6.05,
+  "unassisted": 8,
+  "after_review": 10
+}
